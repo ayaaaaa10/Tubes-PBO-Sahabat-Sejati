@@ -1,8 +1,8 @@
 # 🐾 Sistem Informasi Operasional Klinik Hewan — *Sahabat Sejati*
 
 > **Tugas Besar Pemrograman Berbasis Objek (PBO) 2026/2027**  
-> **Single Source of Truth (SSOT) — Pasca Evaluasi Dosen.**  
-> Seluruh rancangan **Use Case, ERD, Class Diagram (lengkap dengan lokasi file kode & entitas), Warna UI, Arsitektur Laravel 13, dan Pembagian Tugas** di dokumen ini sudah direvisi sesuai masukan dosen.
+> **Single Source of Truth (SSOT) — Revisi Final Sesuai Evaluasi Dosen.**  
+> Setiap entitas aktor (`Admin`, `Resepsionis`, `Dokter`, `Kasir`) **dipisah tabel dan ID-nya masing-masing** (tanpa tabel `users` gabungan dan tanpa kelas `Person`). Seluruh **Use Case, ERD, Class Diagram (lengkap dengan lokasi file kode & entitas), Prinsip PBO, dan Pembagian Tugas** disusun agar 100% bisa ditunjukkan langsung di dalam kode Laravel 13.
 
 ---
 
@@ -10,68 +10,42 @@
 
 | No | Nama Lengkap | Branch Tugas | Fokus Modul |
 | :-: | :--- | :--- | :--- |
-| **1** | **Malika Alya Fauziahaty** | `feat/malika-admin` | Auth & RBAC, Layout Blade + Tailwind, Modul Admin (**Semua Fitur Kelola**: User, Admin, Dokter, Resepsionis, Kasir, Pasien, Antrean, Laporan) |
-| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | `feat/ilmi-resepsionis` | Database Migrations & Seeders (10 Tabel), Modul Resepsionis (Kelola Pemilik, Kelola Hewan/Pasien, Daftarkan Antrean) |
-| **3** | **Andi Muhammad Nugua** | `feat/nugua-dokter-kasir` | Modul Dokter (Antrean Dokter, Rekam Medis, Pemeriksaan), Modul Kasir (Pembayaran, Cetak Nota PDF) |
+| **1** | **Malika Alya Fauziahaty** | `feat/malika-admin` | Auth Multi-Guard & RBAC, Layout Blade + Tailwind, `PegawaiKlinik` (Abstract) & `Admin`, Modul Admin (**Semua Kelola** + Laporan) |
+| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | `feat/ilmi-resepsionis` | Migrations & Seeders (9 Tabel), Entitas `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`, Modul Resepsionis |
+| **3** | **Andi Muhammad Nugua** | `feat/nugua-dokter-kasir` | Entitas `Dokter`, `Kasir`, `Pemeriksaan`, `Pembayaran`, Interface `CetakNota`, Modul Dokter & Modul Kasir (PDF) |
 
 ---
 
 ## 📌 Gambaran Umum & Tech Stack
 
-Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi internal klinik hewan berbasis **Laravel 13 (PHP 8.4)** untuk mengelola operasional harian klinik secara lokal.
+Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi web internal klinik hewan berbasis **Laravel 13 (PHP 8.4)** untuk mengelola operasional harian klinik secara lokal.
 
 ### Tech Stack
 - **Backend Framework:** Laravel `v13.x` (`laravel/framework v13.49.0`)
-- **Bahasa:** PHP `8.4+` (OOP penuh: Inheritance, Polymorphism, Encapsulation, Association, Interface)
-- **Frontend:** Blade Templates + Tailwind CSS (via Vite)
-- **Database:** SQLite / MySQL / MariaDB via Eloquent ORM & Migrations (serta ekspor `.sql` untuk pengumpulan)
-- **PDF Export:** `barryvdh/laravel-dompdf` (untuk `CetakNota`)
+- **Bahasa:** PHP `8.4+`
+- **Frontend:** Blade Templates + Tailwind CSS (Vite)
+- **Database:** SQLite (lokal) / MySQL / MariaDB via Eloquent ORM & Migrations (serta ekspor `.sql` untuk pengumpulan)
+- **PDF Export:** `barryvdh/laravel-dompdf` (untuk implementasi `CetakNota`)
 
 ### Batasan Lingkup (Scope)
-- **Lingkup Lokal / Internal:** Pasien (pemilik hewan) **tidak** dapat mendaftar atau login sendiri. Seluruh data dicatat oleh staf internal klinik.
-- **4 Aktor Internal (masing-masing memiliki Entitas & ID sendiri):**
-  1. **Admin (`id_admin`):** Super-pengelola yang dapat mengakses **seluruh fitur Kelola** (Kelola User, Dokter, Resepsionis, Kasir, Pemilik/Pasien, Antrean, serta Laporan). *(Catatan revisi: Use Case "Lihat Dashboard" dihapus sesuai evaluasi dosen).*
-  2. **Resepsionis (`id_resepsionis`):** Mengelola data pemilik & profil hewan (pasien), serta mendaftarkan pasien ke antrean harian (tercatat `id_resepsionis` yang melayani).
-  3. **Dokter (`id_dokter`):** Melihat daftar antrean pasien yang ditujukan kepadanya, melihat riwayat rekam medis hewan, dan mengisi hasil pemeriksaan.
-  4. **Kasir (`id_kasir`):** Memproses pembayaran dari hasil pemeriksaan (tercatat `id_kasir` yang melayani), menghitung `biaya_jasa` + `biaya_obat`, dan mencetak nota PDF.
+- **Lingkup Lokal / Internal:** Pasien (pemilik hewan) **tidak** dapat mendaftar atau login sendiri. Seluruh transaksi dicatat oleh staf internal klinik.
+- **4 Aktor Internal (Tabel & ID Terpisah):**
+  1. **Admin (`id_admin`):** Mengelola seluruh data master & operasional (**Semua Fitur Kelola**: Admin, Dokter, Resepsionis, Kasir, Pemilik, Hewan, Antrean, Pemeriksaan, Pembayaran) serta Laporan Kunjungan & Pendapatan. *(Lihat Dashboard dihapus sesuai evaluasi dosen).*
+  2. **Resepsionis (`id_resepsionis`):** Mengelola data pemilik (`id_pemilik`) dan profil hewan (`id_hewan`), serta mendaftarkan & memantau antrean harian (`id_antrean`).
+  3. **Dokter (`id_dokter`):** Melihat daftar antrean pasien yang ditujukan ke `id_dokter`-nya, melihat riwayat rekam medis `id_hewan`, dan mengisi pemeriksaan (`id_pemeriksaan`).
+  4. **Kasir (`id_kasir`):** Melihat tagihan dari pemeriksaan yang selesai, menghitung biaya jasa & obat, memproses pembayaran (`id_pembayaran`), dan mencetak nota PDF.
 
 ---
 
-## 🔄 Alur Bisnis End-to-End (Kontrak Antar-Modul)
+## ✅ Pemetaan Prinsip PBO di Kode Program (Wajib Terlihat di Codingan)
 
-```text
-[1. Resepsionis (id_resepsionis)]        [2. Dokter (id_dokter)]                  [3. Kasir (id_kasir)]
-Kelola Pemilik (id_pemilik)              Buka Antrean (status: menunggu)          Lihat Pemeriksaan belum lunas
-& Hewan/Pasien (id_hewan)                        │                                        │
-        │                                        ▼                                        ▼
-        ▼                                Klik "Periksa"                           Input biaya_jasa & biaya_obat
-Buat Antrean (id_antrean)                (Antrean -> 'diperiksa')                 Panggil hitungTotal(...)
-(simpan id_hewan, id_dokter,                     │                                        │
- id_resepsionis, status='menunggu')              ▼                                        ▼
-                                         Cek Riwayat Medis (id_hewan)             Simpan Pembayaran (id_pembayaran)
-                                         Simpan Pemeriksaan (id_pemeriksaan)      (simpan id_pemeriksaan, id_kasir,
-                                         (Antrean -> 'selesai')                    status_bayar = 'lunas')
-                                                                                          │
-                                                                                          ▼
-                                                                                  [Opsional] Cetak Nota PDF
-```
-
----
-
-## ✅ Kepatuhan Ketentuan Tugas Besar PBO 2026/2027
-
-| No | Ketentuan Wajib | Status & Implementasi |
-| :-: | :--- | :--- |
-| **1** | **Kelompok maksimal 3 orang** | ✅ 3 anggota (Malika, Ilmi, Nugua) |
-| **2** | **Topik unik di kelas** | ✅ Sistem Informasi Operasional Klinik Hewan (*Sahabat Sejati*) |
-| **3** | **Prinsip PBO: Enkapsulasi** | ✅ Properti `protected`/`private` + getter/setter & method terenkapsulasi di Model/Service |
-| **4** | **Prinsip PBO: Pewarisan (*Inheritance*)** | ✅ `User` menjadi **parent class** yang mewariskan atribut & autentikasi ke `Admin`, `Resepsionis`, `Dokter`, dan `Kasir` *(kelas `Person` dihapus)* |
-| **5** | **Prinsip PBO: Polimorfisme** | ✅ **Overriding:** `tampilInfo(): string` pada `User`, `Admin`, `Resepsionis`, `Dokter`, `Kasir`<br>✅ **Fleksibilitas/Overloading:** `hitungTotal(float $biayaJasa, float $biayaObat = 0)` pada `Pembayaran` |
-| **6** | **Prinsip PBO: Asosiasi** | ✅ Relasi antar entitas dengan ID spesifik (`id_admin`, `id_resepsionis`, `id_dokter`, `id_kasir`, `id_pemilik`, `id_hewan`, `id_antrean`, `id_pemeriksaan`, `id_pembayaran`) |
-| **7** | **Prinsip PBO: Interface** | ✅ `App\Contracts\CetakNota` diimplementasikan oleh `App\Models\Pembayaran` / `PembayaranService` |
-| **8** | **Minimal 3 Tabel & CRUD seluruh tabel** | ✅ **10 Tabel** dengan CRUD lengkap melalui Controller & Eloquent |
-| **9** | **Menampilkan isi minimal 2 tabel** | ✅ Seluruh modul menampilkan data tabel ke UI Blade |
-| **10** | **Pengumpulan (Dokumentasi, Archive, Laporan)** | ⚠️ **Catatan:** Aturan tertulis menyebutkan `.jar` (template Java); karena proyek ini menggunakan **Laravel 13**, pastikan konfirmasi ke dosen untuk pengumpulan source code Laravel + file `.sql` + dokumentasi PDF/DOCX + laporan sesuai outline |
+| Prinsip PBO | Lokasi File di Codingan | Penjelasan Implementasi Nyata |
+| :--- | :--- | :--- |
+| **1. Enkapsulasi** | `app/Models/*.php`, `app/Services/PembayaranService.php` | Properti bisnis dan validasi dibungkus dengan visibility `protected`/`private` serta diakses lewat method getter/setter (misal `setBeratBadan()`, `ubahStatus()`, `hitungTotal()`). |
+| **2. Pewarisan (*Inheritance*)** | `app/Models/Base/PegawaiKlinik.php` → `Admin.php`, `Resepsionis.php`, `Dokter.php`, `Kasir.php` | `abstract class PegawaiKlinik extends Authenticatable` menjadi parent class yang mewariskan atribut login (`username`, `password`, `no_hp`) dan perilaku dasar ke `Admin`, `Resepsionis`, `Dokter`, dan `Kasir`. |
+| **3. Polimorfisme (*Polymorphism*)** | `PegawaiKlinik::tampilInfo()`, `PegawaiKlinik::getDashboardRoute()`, dan `Pembayaran::hitungTotal()` | • **Method Overriding:** `Admin`, `Resepsionis`, `Dokter`, dan `Kasir` meng-override `tampilInfo(): string` & `getDashboardRoute(): string` dengan output sesuai perannya.<br>• **Overloading / Variasi Parameter:** `Pembayaran::hitungTotal(float $biayaJasa, float $biayaObat = 0)` dapat dipanggil dengan 1 argumen (jasa saja) atau 2 argumen (jasa + obat). |
+| **4. Asosiasi / Agregasi** | `app/Models/*.php` (Relasi Eloquent) | `Pemilik` (`1`) — (`1..*`) `Hewan`; `Resepsionis` (`1`) — (`0..*`) `Antrean`; `Dokter` (`1`) — (`0..*`) `Antrean`; `Hewan` (`1`) — (`0..*`) `Antrean`; `Antrean` (`1`) — (`0..1`) `Pemeriksaan`; `Pemeriksaan` (`1`) — (`0..1`) `Pembayaran`; `Kasir` (`1`) — (`0..*`) `Pembayaran`. |
+| **5. Interface** | `app/Contracts/CetakNota.php` → `app/Models/Pembayaran.php` | `interface CetakNota` mendefinisikan kontrak `cetakNota(): Response`, dan diimplementasikan oleh kelas `Pembayaran` (`implements CetakNota`). |
 
 ---
 
@@ -97,28 +71,33 @@ Buat Antrean (id_antrean)                (Antrean -> 'diperiksa')               
 
 ---
 
-## 🎯 Use Case (Revisi Evaluasi Dosen)
+## 🎯 Use Case Lengkap (Revisi Evaluasi Dosen)
 
-> **Poin Revisi:**
-> 1. **Lihat Dashboard** pada Admin **dihapus**, diganti agar **Admin dapat mengakses semua fitur Kelola** yang ada di sistem.
-> 2. Aktor **Resepsionis** dan **Kasir** dipisah jelas dengan entitas/ID masing-masing.
+> **Catatan Revisi:**
+> - **Lihat Dashboard** pada Admin **dihapus**.
+> - Admin memiliki akses ke **semua fitur Kelola** (Admin, Dokter, Resepsionis, Kasir, Pemilik, Hewan, Antrean, Pemeriksaan, Pembayaran) serta Laporan.
+> - Setiap aktor staf (**Admin, Resepsionis, Dokter, Kasir**) berdiri sebagai entitas & tabel terpisah dengan ID masing-masing.
 
-| Kode | Use Case | Aktor | Deskripsi |
+| Kode | Use Case | Aktor | Ringkasan Alur |
 | :--- | :--- | :--- | :--- |
-| **UC-01** | Login & Logout | Admin, Resepsionis, Dokter, Kasir | Autentikasi menggunakan akun `User` dan pengalihan sesuai role |
-| **UC-02** | Kelola Akun User | Admin | CRUD akun login staf klinik (`users`) |
-| **UC-03** | Kelola Data Admin | Admin | CRUD profil admin (`id_admin`) |
-| **UC-04** | Kelola Data Dokter | Admin | CRUD data dokter (`id_dokter`), spesialisasi, dan jadwal praktik |
-| **UC-05** | Kelola Data Resepsionis | Admin | CRUD data resepsionis (`id_resepsionis`) dan shift |
-| **UC-06** | Kelola Data Kasir | Admin | CRUD data kasir (`id_kasir`) dan loket |
-| **UC-07** | Kelola Data Pasien (Pemilik & Hewan) | Admin, Resepsionis | CRUD data pemilik (`id_pemilik`) dan profil hewan (`id_hewan`) |
-| **UC-08** | Kelola Antrean | Admin, Resepsionis | Mendaftarkan hewan ke antrean (`id_antrean`), memilih `id_dokter`, memantau/mengubah status |
-| **UC-09** | Lihat Antrean Dokter | Dokter | Melihat daftar antrean pasien yang ditujukan ke `id_dokter` terkait |
-| **UC-10** | Kelola / Isi Pemeriksaan | Admin, Dokter | Mengisi keluhan, diagnosa, dan tindakan medis (`id_pemeriksaan`) (`<<include>>` UC-11) |
-| **UC-11** | Lihat Riwayat Rekam Medis | Dokter | Melihat riwayat pemeriksaan sebelumnya berdasarkan `id_hewan` |
-| **UC-12** | Kelola / Proses Pembayaran | Admin, Kasir | Menghitung `biaya_jasa` & `biaya_obat`, melunasi tagihan (`id_pembayaran`) |
-| **UC-13** | Cetak Nota PDF | Kasir | Mencetak bukti pembayaran ke PDF (`<<extend>>` UC-12) |
-| **UC-14** | Lihat Laporan Kunjungan & Transaksi | Admin | Rekap kunjungan pasien & pendapatan klinik per rentang tanggal |
+| **UC-01** | Login | Admin, Resepsionis, Dokter, Kasir | Login menggunakan `username` & `password`; sistem mengecek tabel masing-masing peran (multi-guard) |
+| **UC-02** | Logout | Admin, Resepsionis, Dokter, Kasir | Mengakhiri sesi pengguna aktif dan kembali ke halaman login |
+| **UC-03** | Kelola Data Admin | Admin | Tambah, Lihat, Ubah, Hapus data pada tabel `admins` (`id_admin`) |
+| **UC-04** | Kelola Data Dokter | Admin | Tambah, Lihat, Ubah, Hapus data pada tabel `dokters` (`id_dokter`, spesialisasi, jadwal praktik) |
+| **UC-05** | Kelola Data Resepsionis | Admin | Tambah, Lihat, Ubah, Hapus data pada tabel `resepsionis` (`id_resepsionis`, shift) |
+| **UC-06** | Kelola Data Kasir | Admin | Tambah, Lihat, Ubah, Hapus data pada tabel `kasirs` (`id_kasir`, loket) |
+| **UC-07** | Kelola Data Pemilik | Admin, Resepsionis | Tambah, Lihat, Ubah, Hapus data pemilik hewan (`id_pemilik`) |
+| **UC-08** | Kelola Data Hewan (Pasien) | Admin, Resepsionis | Tambah, Lihat, Ubah, Hapus profil hewan peliharaan (`id_hewan`) yang terhubung ke `id_pemilik` |
+| **UC-09** | Kelola Antrean Harian | Admin, Resepsionis | Mendaftarkan `id_hewan` ke `id_dokter` (mencatat `id_resepsionis`), penomoran otomatis harian, pantau/ubah/hapus antrean |
+| **UC-10** | Kelola Data Pemeriksaan | Admin | Melihat, mengubah, atau menghapus data transaksi pemeriksaan klinik (`id_pemeriksaan`) |
+| **UC-11** | Kelola Data Pembayaran | Admin | Melihat, mengubah, atau menghapus data transaksi pembayaran (`id_pembayaran`) |
+| **UC-12** | Lihat Laporan Kunjungan & Pendapatan | Admin | Menampilkan rekap kunjungan pasien & total pendapatan klinik berdasarkan filter tanggal |
+| **UC-13** | Lihat Antrean Dokter | Dokter | Melihat daftar antrean pasien hari ini khusus untuk `id_dokter` yang sedang login |
+| **UC-14** | Lihat Riwayat Rekam Medis | Dokter | Melihat riwayat pemeriksaan sebelumnya berdasarkan `id_hewan` |
+| **UC-15** | Isi Form Pemeriksaan | Dokter | Mengisi keluhan, diagnosa, tindakan medis, dan catatan obat (`<<include>>` UC-14), lalu mengubah status antrean menjadi `selesai` |
+| **UC-16** | Lihat Daftar Tagihan | Kasir | Melihat daftar pemeriksaan yang sudah `selesai` dan belum berstatus `lunas` |
+| **UC-17** | Proses Pembayaran | Kasir | Input `biaya_jasa` & `biaya_obat`, hitung total via `hitungTotal()`, pilih metode bayar, simpan dengan `id_kasir` dan status `lunas` |
+| **UC-18** | Cetak Nota PDF | Kasir | Mencetak bukti pembayaran resmi ke format PDF via `CetakNota` (`<<extend>>` UC-17) |
 
 ```mermaid
 flowchart LR
@@ -127,21 +106,28 @@ flowchart LR
     Dokter([👤 Dokter])
     Kasir([👤 Kasir])
 
-    subgraph Klinik_Hewan ["Sistem Informasi Klinik Hewan (Laravel 13)"]
-        UC01["UC-01: Login & Logout"]
-        UC02["UC-02: Kelola Akun User"]
+    subgraph Sistem_Klinik_Hewan ["Sistem Informasi Operasional Klinik Hewan (Laravel 13)"]
+        UC01["UC-01: Login (Multi-Guard)"]
+        UC02["UC-02: Logout"]
+
         UC03["UC-03: Kelola Data Admin"]
         UC04["UC-04: Kelola Data Dokter"]
         UC05["UC-05: Kelola Data Resepsionis"]
         UC06["UC-06: Kelola Data Kasir"]
-        UC07["UC-07: Kelola Data Pasien (Pemilik & Hewan)"]
-        UC08["UC-08: Kelola Antrean"]
-        UC09["UC-09: Lihat Antrean Dokter"]
-        UC10["UC-10: Kelola / Isi Pemeriksaan"]
-        UC11["UC-11: Lihat Riwayat Rekam Medis"]
-        UC12["UC-12: Kelola / Proses Pembayaran"]
-        UC13["UC-13: Cetak Nota PDF"]
-        UC14["UC-14: Lihat Laporan"]
+        UC07["UC-07: Kelola Data Pemilik"]
+        UC08["UC-08: Kelola Data Hewan"]
+        UC09["UC-09: Kelola Antrean"]
+        UC10["UC-10: Kelola Data Pemeriksaan"]
+        UC11["UC-11: Kelola Data Pembayaran"]
+        UC12["UC-12: Lihat Laporan"]
+
+        UC13["UC-13: Lihat Antrean Dokter"]
+        UC14["UC-14: Lihat Riwayat Rekam Medis"]
+        UC15["UC-15: Isi Form Pemeriksaan"]
+
+        UC16["UC-16: Lihat Daftar Tagihan"]
+        UC17["UC-17: Proses Pembayaran"]
+        UC18["UC-18: Cetak Nota PDF"]
     end
 
     Admin --> UC01
@@ -152,61 +138,66 @@ flowchart LR
     Admin --> UC06
     Admin --> UC07
     Admin --> UC08
+    Admin --> UC09
     Admin --> UC10
+    Admin --> UC11
     Admin --> UC12
-    Admin --> UC14
 
     Resepsionis --> UC01
+    Resepsionis --> UC02
     Resepsionis --> UC07
     Resepsionis --> UC08
+    Resepsionis --> UC09
 
     Dokter --> UC01
-    Dokter --> UC09
-    Dokter --> UC10
-    UC10 -. "<<include>>" .-> UC11
+    Dokter --> UC02
+    Dokter --> UC13
+    Dokter --> UC15
+    UC15 -. "<<include>>" .-> UC14
 
     Kasir --> UC01
-    Kasir --> UC12
-    UC13 -. "<<extend>>" .-> UC12
+    Kasir --> UC02
+    Kasir --> UC16
+    Kasir --> UC17
+    UC18 -. "<<extend>>" .-> UC17
 ```
 
 ---
 
-## 🗄️ Entity Relationship Diagram (ERD — Revisi ID Spesifik per Entitas)
+## 🗄️ Entity Relationship Diagram (ERD — 9 Tabel Terpisah per Entitas)
 
-> **Poin Revisi:**
-> - Kelas/tabel `Person` dihapus dan digantikan oleh `users` (`id_user`) yang memiliki relasi 1-to-1 ke tabel peran masing-masing: `admins` (`id_admin`), `resepsionis` (`id_resepsionis`), `dokters` (`id_dokter`), dan `kasirs` (`id_kasir`).
-> - Seluruh transaksi menggunakan **ID spesifik peran/entitas**: `antreans` memakai `id_hewan`, `id_dokter`, `id_resepsionis`; `pemeriksaans` memakai `id_antrean`, `id_hewan`, `id_dokter`; `pembayarans` memakai `id_pemeriksaan`, `id_kasir`.
+> **Catatan Revisi:**
+> - **Tidak ada tabel `users` gabungan.** Setiap peran staf (`admins`, `resepsionis`, `dokters`, `kasirs`) punya tabel, kredensial login, atribut profil, dan Primary Key masing-masing (`id_admin`, `id_resepsionis`, `id_dokter`, `id_kasir`) sehingga saat Admin membuka menu Kelola Dokter/Resepsionis/Kasir/Admin, seluruh data langsung muncul dari tabelnya masing-masing.
+> - Seluruh tabel transaksi memakai FK spesifik peran (`id_resepsionis`, `id_dokter`, `id_kasir`, `id_hewan`, `id_pemilik`, `id_antrean`, `id_pemeriksaan`).
 
 ```mermaid
 erDiagram
-    users {
-        bigint id_user PK "AUTO_INCREMENT"
-        string username UK "NOT NULL"
-        string password "NOT NULL"
-        string nama "NOT NULL"
-        string no_hp "NOT NULL"
-        enum role "admin | resepsionis | dokter | kasir"
-        timestamps created_at_updated_at
-    }
-
     admins {
         bigint id_admin PK "AUTO_INCREMENT"
-        bigint id_user FK "UNIQUE, NOT NULL -> users.id_user"
+        string username UK "NOT NULL"
+        string password "NOT NULL"
+        string nama_admin "NOT NULL"
+        string no_hp "NOT NULL"
         string jabatan "NOT NULL"
         timestamps created_at_updated_at
     }
 
     resepsionis {
         bigint id_resepsionis PK "AUTO_INCREMENT"
-        bigint id_user FK "UNIQUE, NOT NULL -> users.id_user"
-        string shift "Pagi | Siang | Sore"
+        string username UK "NOT NULL"
+        string password "NOT NULL"
+        string nama_resepsionis "NOT NULL"
+        string no_hp "NOT NULL"
+        enum shift "Pagi | Siang | Sore"
         timestamps created_at_updated_at
     }
 
     dokters {
         bigint id_dokter PK "AUTO_INCREMENT"
-        bigint id_user FK "UNIQUE, NOT NULL -> users.id_user"
+        string username UK "NOT NULL"
+        string password "NOT NULL"
+        string nama_dokter "NOT NULL"
+        string no_hp "NOT NULL"
         string spesialisasi "NOT NULL"
         string jadwal_praktik "NOT NULL"
         timestamps created_at_updated_at
@@ -214,7 +205,10 @@ erDiagram
 
     kasirs {
         bigint id_kasir PK "AUTO_INCREMENT"
-        bigint id_user FK "UNIQUE, NOT NULL -> users.id_user"
+        string username UK "NOT NULL"
+        string password "NOT NULL"
+        string nama_kasir "NOT NULL"
+        string no_hp "NOT NULL"
         string loket "Loket 1 | Loket 2"
         timestamps created_at_updated_at
     }
@@ -258,6 +252,7 @@ erDiagram
         text keluhan "NOT NULL"
         text diagnosa "NOT NULL"
         text tindakan_medis "NOT NULL"
+        text catatan_obat "NULLABLE"
         date tanggal_periksa "NOT NULL"
         timestamps created_at_updated_at
     }
@@ -275,11 +270,6 @@ erDiagram
         timestamps created_at_updated_at
     }
 
-    users ||--o| admins : "akun admin"
-    users ||--o| resepsionis : "akun resepsionis"
-    users ||--o| dokters : "akun dokter"
-    users ||--o| kasirs : "akun kasir"
-
     pemiliks ||--|{ hewans : "memiliki"
     hewans ||--o{ antreans : "didaftarkan"
     dokters ||--o{ antreans : "tujuan periksa"
@@ -295,58 +285,87 @@ erDiagram
 
 ---
 
-## 🧩 Class Diagram (Lokasi Kode & Entitas)
+## 🧩 Class Diagram (Lokasi File Kode, Entitas & Prinsip PBO)
 
-> **Poin Revisi:** Setiap kelas di Class Diagram mencantumkan **stereotype & path file kode** (`app/Models/`, `app/Contracts/`, `app/Http/Controllers/`) sehingga jelas mana **Entitas**, mana **Interface**, dan mana **Controller/Service**. `Person` dihapus dan `User` menjadi parent class untuk `Admin`, `Resepsionis`, `Dokter`, dan `Kasir`.
+Class Diagram di bawah ini memetakan **persis** struktur class PHP di dalam folder `app/` Laravel sehingga setiap relasi, pewarisan, polimorfisme, enkapsulasi, dan interface bisa langsung ditunjukkan di codingan saat presentasi.
 
 ```mermaid
 classDiagram
-    namespace Layer_Entitas_Models {
-        class User {
-            <<Entity | app/Models/User.php>>
-            #int id_user
+    namespace App_Contracts_Interface {
+        class CetakNota {
+            <<Interface | app/Contracts/CetakNota.php>>
+            +cetakNota() Response
+        }
+    }
+
+    namespace App_Models_Base {
+        class PegawaiKlinik {
+            <<Abstract Entity | app/Models/Base/PegawaiKlinik.php>>
             #string username
             #string password
-            #string nama
             #string no_hp
-            #string role
-            +login(string username, string password) bool
-            +logout() void
-            +tampilInfo() string
+            +getId()* int
+            +getNama()* string
+            +getNoHp() string
+            +getRole()* string
+            +tampilInfo()* string
+            +getDashboardRoute()* string
         }
+    }
 
+    namespace App_Models_Entities {
         class Admin {
             <<Entity | app/Models/Admin.php>>
             -int id_admin
-            -int id_user
+            -string nama_admin
             -string jabatan
+            +getId() int
+            +getNama() string
+            +getRole() string
             +tampilInfo() string
+            +getDashboardRoute() string
         }
 
         class Resepsionis {
             <<Entity | app/Models/Resepsionis.php>>
             -int id_resepsionis
-            -int id_user
+            -string nama_resepsionis
             -string shift
+            +getId() int
+            +getNama() string
+            +getRole() string
             +tampilInfo() string
+            +getDashboardRoute() string
+            +antreans() HasMany
         }
 
         class Dokter {
             <<Entity | app/Models/Dokter.php>>
             -int id_dokter
-            -int id_user
+            -string nama_dokter
             -string spesialisasi
             -string jadwal_praktik
+            +getId() int
+            +getNama() string
+            +getRole() string
             +aturJadwal(string jadwal) void
             +tampilInfo() string
+            +getDashboardRoute() string
+            +antreans() HasMany
+            +pemeriksaans() HasMany
         }
 
         class Kasir {
             <<Entity | app/Models/Kasir.php>>
             -int id_kasir
-            -int id_user
+            -string nama_kasir
             -string loket
+            +getId() int
+            +getNama() string
+            +getRole() string
             +tampilInfo() string
+            +getDashboardRoute() string
+            +pembayarans() HasMany
         }
 
         class Pemilik {
@@ -356,6 +375,7 @@ classDiagram
             -string no_hp
             -string alamat
             +hewans() HasMany
+            +tampilInfo() string
         }
 
         class Hewan {
@@ -368,7 +388,9 @@ classDiagram
             -int umur
             -string jenis_kelamin
             -float berat_badan
+            +setBeratBadan(float berat) void
             +pemilik() BelongsTo
+            +antreans() HasMany
             +pemeriksaans() HasMany
         }
 
@@ -382,6 +404,10 @@ classDiagram
             -date tanggal_kunjungan
             -string status
             +ubahStatus(string status) void
+            +hewan() BelongsTo
+            +dokter() BelongsTo
+            +resepsionis() BelongsTo
+            +pemeriksaan() HasOne
         }
 
         class Pemeriksaan {
@@ -393,7 +419,13 @@ classDiagram
             -string keluhan
             -string diagnosa
             -string tindakan_medis
+            -string catatan_obat
             -date tanggal_periksa
+            +getDetailTindakan() string
+            +antrean() BelongsTo
+            +hewan() BelongsTo
+            +dokter() BelongsTo
+            +pembayaran() HasOne
         }
 
         class Pembayaran {
@@ -408,18 +440,14 @@ classDiagram
             -string status_bayar
             -datetime tanggal_bayar
             +hitungTotal(float biayaJasa, float biayaObat) float
-            +cetakNota(Pembayaran p) Response
+            +tandaiLunas(string metode) void
+            +cetakNota() Response
+            +pemeriksaan() BelongsTo
+            +kasir() BelongsTo
         }
     }
 
-    namespace Layer_Kontrak_Interface {
-        class CetakNota {
-            <<Interface | app/Contracts/CetakNota.php>>
-            +cetakNota(Pembayaran p) Response
-        }
-    }
-
-    namespace Layer_Aplikasi_Controllers {
+    namespace App_Http_Controllers_Dan_Services {
         class AuthController {
             <<Controller | app/Http/Controllers/AuthController.php>>
             +showLogin() View
@@ -427,20 +455,22 @@ classDiagram
             +logout(Request r) RedirectResponse
         }
 
-        class AdminKelolaController {
-            <<Controller | app/Http/Controllers/Admin/>>
-            +UserController
-            +DokterController
-            +ResepsionisController
-            +KasirController
-            +LaporanController
+        class AdminControllers {
+            <<Controllers | app/Http/Controllers/Admin/>>
+            +AdminController (Kelola Admin)
+            +DokterController (Kelola Dokter)
+            +ResepsionisController (Kelola Resepsionis)
+            +KasirController (Kelola Kasir)
+            +PemeriksaanController (Kelola Pemeriksaan)
+            +PembayaranController (Kelola Pembayaran)
+            +LaporanController (Laporan)
         }
 
-        class ResepsionisController {
-            <<Controller | app/Http/Controllers/Resepsionis/>>
-            +PemilikController
-            +HewanController
-            +AntreanController
+        class ResepsionisControllers {
+            <<Controllers | app/Http/Controllers/Resepsionis/>>
+            +PemilikController (Kelola Pemilik)
+            +HewanController (Kelola Hewan)
+            +AntreanController (Kelola Antrean)
         }
 
         class DokterPemeriksaanController {
@@ -458,10 +488,10 @@ classDiagram
         }
     }
 
-    User <|-- Admin : extends
-    User <|-- Resepsionis : extends
-    User <|-- Dokter : extends
-    User <|-- Kasir : extends
+    PegawaiKlinik <|-- Admin : extends
+    PegawaiKlinik <|-- Resepsionis : extends
+    PegawaiKlinik <|-- Dokter : extends
+    PegawaiKlinik <|-- Kasir : extends
 
     Pemilik "1" o-- "1..*" Hewan : memiliki
     Resepsionis "1" -- "0..*" Antrean : mendaftarkan
@@ -476,16 +506,18 @@ classDiagram
     Kasir "1" -- "0..*" Pembayaran : memproses
     CetakNota <|.. Pembayaran : implements
 
-    AuthController ..> User : uses
-    AdminKelolaController ..> User : manages
-    AdminKelolaController ..> Dokter : manages
-    AdminKelolaController ..> Resepsionis : manages
-    AdminKelolaController ..> Kasir : manages
-    ResepsionisController ..> Pemilik : manages
-    ResepsionisController ..> Hewan : manages
-    ResepsionisController ..> Antrean : manages
-    DokterPemeriksaanController ..> Pemeriksaan : manages
-    KasirPembayaranController ..> Pembayaran : manages
+    AuthController ..> PegawaiKlinik : authenticates
+    AdminControllers ..> Admin : manages
+    AdminControllers ..> Dokter : manages
+    AdminControllers ..> Resepsionis : manages
+    AdminControllers ..> Kasir : manages
+    AdminControllers ..> Pemeriksaan : manages
+    AdminControllers ..> Pembayaran : manages
+    ResepsionisControllers ..> Pemilik : manages
+    ResepsionisControllers ..> Hewan : manages
+    ResepsionisControllers ..> Antrean : manages
+    DokterPemeriksaanController ..> Pemeriksaan : creates
+    KasirPembayaranController ..> Pembayaran : processes
 ```
 
 ---
@@ -497,48 +529,52 @@ Tubes-PBO-Sahabat-Sejati/
 ├── app/
 │   ├── Contracts/
 │   │   └── CetakNota.php                       # Interface cetak nota PDF
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── AuthController.php
-│   │   │   ├── Admin/
-│   │   │   │   ├── UserController.php
-│   │   │   │   ├── AdminController.php
-│   │   │   │   ├── DokterController.php
-│   │   │   │   ├── ResepsionisController.php
-│   │   │   │   ├── KasirController.php
-│   │   │   │   └── LaporanController.php
-│   │   │   ├── Resepsionis/
-│   │   │   │   ├── PemilikController.php
-│   │   │   │   ├── HewanController.php
-│   │   │   │   └── AntreanController.php
-│   │   │   ├── Dokter/
-│   │   │   │   └── PemeriksaanController.php
-│   │   │   └── Kasir/
-│   │   │       └── PembayaranController.php
-│   │   └── Middleware/
-│   │       └── RoleMiddleware.php              # RBAC per role
-│   └── Models/                                 # Layer Entitas (OOP + Eloquent)
-│       ├── User.php                            # Parent class (Admin, Resepsionis, Dokter, Kasir)
-│       ├── Admin.php                           # id_admin
-│       ├── Resepsionis.php                     # id_resepsionis
-│       ├── Dokter.php                          # id_dokter
-│       ├── Kasir.php                           # id_kasir
-│       ├── Pemilik.php                         # id_pemilik
-│       ├── Hewan.php                           # id_hewan
-│       ├── Antrean.php                         # id_antrean
-│       ├── Pemeriksaan.php                     # id_pemeriksaan
-│       └── Pembayaran.php                      # id_pembayaran (implements CetakNota)
+│   ├── Models/
+│   │   ├── Base/
+│   │   │   └── PegawaiKlinik.php               # Abstract parent class (Inheritance & Polymorphism)
+│   │   ├── Admin.php                           # PK: id_admin
+│   │   ├── Resepsionis.php                     # PK: id_resepsionis
+│   │   ├── Dokter.php                          # PK: id_dokter
+│   │   ├── Kasir.php                           # PK: id_kasir
+│   │   ├── Pemilik.php                         # PK: id_pemilik
+│   │   ├── Hewan.php                           # PK: id_hewan
+│   │   ├── Antrean.php                         # PK: id_antrean
+│   │   ├── Pemeriksaan.php                     # PK: id_pemeriksaan
+│   │   └── Pembayaran.php                      # PK: id_pembayaran (implements CetakNota)
+│   └── Http/
+│       ├── Controllers/
+│       │   ├── AuthController.php              # Multi-guard login (Admin/Resepsionis/Dokter/Kasir)
+│       │   ├── Admin/
+│       │   │   ├── AdminController.php
+│       │   │   ├── DokterController.php
+│       │   │   ├── ResepsionisController.php
+│       │   │   ├── KasirController.php
+│       │   │   ├── PemeriksaanController.php
+│       │   │   ├── PembayaranController.php
+│       │   │   └── LaporanController.php
+│       │   ├── Resepsionis/
+│       │   │   ├── PemilikController.php
+│       │   │   ├── HewanController.php
+│       │   │   └── AntreanController.php
+│       │   ├── Dokter/
+│       │   │   └── PemeriksaanController.php
+│       │   └── Kasir/
+│       │       └── PembayaranController.php
+│       └── Middleware/
+│           └── RoleMiddleware.php              # Guard & RBAC per peran
+├── config/
+│   └── auth.php                                # Konfigurasi 4 guard: admin, resepsionis, dokter, kasir
 ├── database/
-│   ├── migrations/                             # 10 tabel sesuai ERD
-│   └── seeders/                                # Dummy data 4 role & data awal
+│   ├── migrations/                             # 9 tabel sesuai ERD
+│   └── seeders/                                # Dummy data 4 peran & data awal
 ├── resources/
 │   └── views/
 │       ├── layouts/app.blade.php               # Sidebar + Header (Clinical Teal)
 │       ├── auth/login.blade.php
-│       ├── admin/                              # kelola users, admin, dokter, resepsionis, kasir, laporan
-│       ├── resepsionis/                        # kelola pemilik, hewan, antrean
+│       ├── admin/                              # kelola admins, dokters, resepsionis, kasirs, pemeriksaans, pembayarans, laporan
+│       ├── resepsionis/                        # kelola pemiliks, hewans, antreans
 │       ├── dokter/                             # antrean dokter, pemeriksaan, riwayat medis
-│       └── kasir/                              # tagihan pembayaran, nota-pdf
+│       └── kasir/                              # daftar tagihan, proses bayar, nota-pdf
 ├── routes/
 │   └── web.php
 └── README.md
@@ -550,9 +586,9 @@ Tubes-PBO-Sahabat-Sejati/
 
 | Anggota | Tanggung Jawab File & Fitur |
 | :--- | :--- |
-| **1. Malika Alya Fauziahaty** | • **Auth & RBAC:** `AuthController`, `RoleMiddleware`, `login.blade.php`, `layouts/app.blade.php`<br>• **Entitas OOP:** `User` (parent), `Admin`, `Dokter`<br>• **Controller & Views Admin (Semua Kelola):** `UserController`, `AdminController`, `DokterController`, `ResepsionisController`, `KasirController`, `LaporanController` + views `admin/*` |
-| **2. Mochamad Ilmi Fasya Ar-Raffi** | • **Database:** Migrations & Seeders untuk **10 tabel** sesuai ERD (`id_user`, `id_admin`, `id_resepsionis`, `id_dokter`, `id_kasir`, `id_pemilik`, `id_hewan`, `id_antrean`, `id_pemeriksaan`, `id_pembayaran`)<br>• **Entitas OOP:** `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`<br>• **Controller & Views Resepsionis:** `PemilikController`, `HewanController`, `AntreanController` + views `resepsionis/*` |
-| **3. Andi Muhammad Nugua** | • **Contract & Entitas OOP:** `CetakNota`, `Kasir`, `Pemeriksaan`, `Pembayaran` (`hitungTotal`)<br>• **Controller & Views Dokter:** `PemeriksaanController` (antrean `id_dokter`, riwayat medis `id_hewan`, form pemeriksaan) + views `dokter/*`<br>• **Controller & Views Kasir:** `PembayaranController` (tagihan, proses bayar `id_kasir`, cetak nota PDF) + views `kasir/*` |
+| **1. Malika Alya Fauziahaty** | • **Auth Multi-Guard & RBAC:** `config/auth.php`, `AuthController`, `RoleMiddleware`, `login.blade.php`, `layouts/app.blade.php`<br>• **OOP Base & Entitas:** `PegawaiKlinik` (abstract), `Admin`<br>• **Controller & Views Admin (Semua Kelola):** `AdminController`, `DokterController`, `ResepsionisController`, `KasirController`, `Admin\PemeriksaanController`, `Admin\PembayaranController`, `LaporanController` + views `admin/*` |
+| **2. Mochamad Ilmi Fasya Ar-Raffi** | • **Database:** Migrations & Seeders untuk **9 tabel** sesuai ERD (`admins`, `resepsionis`, `dokters`, `kasirs`, `pemiliks`, `hewans`, `antreans`, `pemeriksaans`, `pembayarans`)<br>• **Entitas OOP:** `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`<br>• **Controller & Views Resepsionis:** `PemilikController`, `HewanController`, `AntreanController` + views `resepsionis/*` (juga dipakai oleh Admin) |
+| **3. Andi Muhammad Nugua** | • **Contract & Entitas OOP:** `CetakNota`, `Dokter`, `Kasir`, `Pemeriksaan`, `Pembayaran` (`hitungTotal`)<br>• **Controller & Views Dokter:** `Dokter\PemeriksaanController` (antrean `id_dokter`, riwayat medis `id_hewan`, form pemeriksaan) + views `dokter/*`<br>• **Controller & Views Kasir:** `Kasir\PembayaranController` (tagihan, proses bayar `id_kasir`, cetak nota PDF) + views `kasir/*` |
 
 ---
 
