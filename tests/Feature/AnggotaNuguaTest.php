@@ -1,0 +1,159 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
+use ReflectionClass;
+use Tests\TestCase;
+
+class AnggotaNuguaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_sembilan_tabel_erd_terbuat_dan_tabel_users_tidak_ada(): void
+    {
+        $this->assertFalse(Schema::hasTable('users'), 'Tabel gabungan users tidak boleh ada.');
+
+        $expectedTables = [
+            'admins' => 'id_admin',
+            'resepsionis' => 'id_resepsionis',
+            'dokters' => 'id_dokter',
+            'kasirs' => 'id_kasir',
+            'pemiliks' => 'id_pemilik',
+            'hewans' => 'id_hewan',
+            'antreans' => 'id_antrean',
+            'pemeriksaans' => 'id_pemeriksaan',
+            'pembayarans' => 'id_pembayaran',
+        ];
+
+        foreach ($expectedTables as $table => $pk) {
+            $this->assertTrue(Schema::hasTable($table), "Tabel {$table} belum ada.");
+            $this->assertTrue(Schema::hasColumn($table, $pk), "Primary key {$pk} pada tabel {$table} belum ada.");
+        }
+    }
+
+    public function test_database_seeder_mengisi_data_awal_empat_peran_dan_transaksi(): void
+    {
+        $this->seed();
+
+        $this->assertDatabaseCount('admins', 1);
+        $this->assertDatabaseCount('resepsionis', 2);
+        $this->assertDatabaseCount('dokters', 2);
+        $this->assertDatabaseCount('kasirs', 2);
+        $this->assertDatabaseCount('pemiliks', 3);
+        $this->assertDatabaseCount('hewans', 4);
+        $this->assertDatabaseCount('antreans', 3);
+        $this->assertDatabaseCount('pemeriksaans', 1);
+        $this->assertDatabaseCount('pembayarans', 1);
+    }
+
+    public function test_kontrak_interface_cetak_nota_dan_abstract_pegawai_klinik_ada(): void
+    {
+        $this->assertTrue(
+            interface_exists(\App\Contracts\CetakNota::class),
+            'Interface App\Contracts\CetakNota belum dibuat.'
+        );
+
+        $this->assertTrue(
+            class_exists(\App\Models\Base\PegawaiKlinik::class),
+            'Abstract class App\Models\Base\PegawaiKlinik belum dibuat.'
+        );
+
+        $reflection = new ReflectionClass(\App\Models\Base\PegawaiKlinik::class);
+        $this->assertTrue($reflection->isAbstract(), 'PegawaiKlinik harus bersifat abstract.');
+    }
+
+    public function test_entitas_dokter_kasir_pemeriksaan_dan_pembayaran_memenuhi_prinsip_pbo(): void
+    {
+        $this->assertTrue(class_exists(\App\Models\Dokter::class), 'Model Dokter belum dibuat.');
+        $this->assertTrue(class_exists(\App\Models\Kasir::class), 'Model Kasir belum dibuat.');
+        $this->assertTrue(class_exists(\App\Models\Pemeriksaan::class), 'Model Pemeriksaan belum dibuat.');
+        $this->assertTrue(class_exists(\App\Models\Pembayaran::class), 'Model Pembayaran belum dibuat.');
+
+        $this->assertTrue(
+            is_subclass_of(\App\Models\Dokter::class, \App\Models\Base\PegawaiKlinik::class),
+            'Dokter harus mewarisi PegawaiKlinik.'
+        );
+        $this->assertTrue(
+            is_subclass_of(\App\Models\Kasir::class, \App\Models\Base\PegawaiKlinik::class),
+            'Kasir harus mewarisi PegawaiKlinik.'
+        );
+        $this->assertTrue(
+            is_subclass_of(\App\Models\Pembayaran::class, \App\Contracts\CetakNota::class),
+            'Pembayaran harus mengimplementasikan interface CetakNota.'
+        );
+
+        $pembayaran = new \App\Models\Pembayaran();
+        $this->assertEquals(100000.0, $pembayaran->hitungTotal(100000));
+        $this->assertEquals(150000.0, $pembayaran->hitungTotal(100000, 50000));
+    }
+
+    public function test_konfigurasi_empat_guard_auth_dan_halaman_login_tersedia(): void
+    {
+        $guards = array_keys(config('auth.guards', []));
+        foreach (['admin', 'resepsionis', 'dokter', 'kasir'] as $guard) {
+            $this->assertContains($guard, $guards, "Guard '{$guard}' belum didaftarkan di config/auth.php.");
+        }
+
+        $this->get('/login')->assertOk();
+    }
+
+    public function test_dokter_bisa_login_dan_mengisi_pemeriksaan(): void
+    {
+        $this->seed();
+
+        $this->post('/login', [
+            'role' => 'dokter',
+            'username' => 'dokter1',
+            'password' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertAuthenticated('dokter');
+
+        $dokter = \App\Models\Dokter::where('username', 'dokter1')->firstOrFail();
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.antrean.index'))
+            ->assertOk();
+
+        // Antrean #2 milik dokter1 (status awal: menunggu)
+        $this->actingAs($dokter, 'dokter')
+            ->post(route('dokter.pemeriksaan.store', 2), [
+                'keluhan' => 'Demam dan lemas',
+                'diagnosa' => 'Infeksi virus ringan',
+                'tindakan_medis' => 'Injeksi antipiretik & vitamin',
+                'catatan_obat' => 'Vitamin B kompleks 1x1',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('pemeriksaans', [
+            'id_antrean' => 2,
+            'id_dokter' => $dokter->id_dokter,
+        ]);
+        $this->assertDatabaseHas('antreans', [
+            'id_antrean' => 2,
+            'status' => 'selesai',
+        ]);
+    }
+
+    public function test_kasir_bisa_proses_pembayaran_dan_cetak_nota_pdf(): void
+    {
+        $this->seed();
+
+        $kasir = \App\Models\Kasir::where('username', 'kasir1')->firstOrFail();
+
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.index'))
+            ->assertOk();
+
+        $response = $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.nota', 1));
+
+        $response->assertOk();
+        $this->assertStringContainsString(
+            'application/pdf',
+            strtolower((string) $response->headers->get('Content-Type'))
+        );
+    }
+}
