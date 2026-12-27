@@ -1,122 +1,124 @@
 # 🐾 Sistem Informasi Operasional Klinik Hewan — *Sahabat Sejati*
 
 > **Tugas Besar Pemrograman Berbasis Objek (PBO) 2026/2027**  
-> Aplikasi desktop berbasis **Java Swing** dan **Database Relasional (MySQL)** untuk mengelola operasional harian klinik hewan secara lokal (internal staf klinik).
+> **Single Source of Truth (SSOT)** untuk tim pengembang. Seluruh rancangan **Use Case, ERD, Class Diagram, Warna UI, dan Pembagian Tugas** di dokumen ini sudah diselaraskan agar konsisten antara kode Java Swing, database MySQL, dan bantuan AI coding assistant masing-masing anggota.
 
 ---
 
 ## 👥 Anggota Kelompok
 
-| No | Nama Lengkap | Peran Utama (Pembagian Tugas) |
-| :-: | :--- | :--- |
-| **1** | **Malika Alya Fauziahaty** | Core OOP, Autentikasi & RBAC, Modul Admin (Dashboard, Manajemen User, Dokter, Laporan) |
-| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | Database & DAO, Modul Resepsionis (Data Pemilik, Profil Hewan, Pendaftaran Antrean) |
-| **3** | **Andi Muhammad Nugua** | Modul Dokter (Antrean, Rekam Medis, Pemeriksaan), Modul Kasir (Pembayaran & Cetak Nota PDF), Packaging `.jar` |
-
-*(Detail pembagian tugas per kelas, tabel, dan UI tersedia di bagian [Pembagian Tugas 3 Anggota](#-pembagian-tugas-3-anggota).)*
+| No | Nama Lengkap | GitHub / Branch | Fokus Modul |
+| :-: | :--- | :--- | :--- |
+| **1** | **Malika Alya Fauziahaty** | `feat/malika-admin` | Core OOP, Autentikasi & RBAC, Modul Admin (Dashboard, User, Dokter, Laporan) |
+| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | `feat/ilmi-resepsionis` | Database SQL & Dummy Data, Modul Resepsionis (Pemilik, Hewan, Antrean) |
+| **3** | **Andi Muhammad Nugua** | `feat/nugua-dokter-kasir` | Modul Dokter (Antrean, Rekam Medis, Pemeriksaan), Modul Kasir (Pembayaran, Cetak Nota PDF), Build `.jar` |
 
 ---
 
 ## 📌 Gambaran Umum & Batasan Sistem
 
-Aplikasi **Klinik Hewan Sahabat Sejati** dirancang untuk membantu alur kerja internal klinik hewan secara terintegrasi, mulai dari pendaftaran pasien oleh resepsionis, antrean harian, pemeriksaan oleh dokter hewan, hingga pembayaran dan pencetakan nota oleh kasir.
+Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi desktop berbasis **Java Swing** dan **MySQL (JDBC)** untuk mengelola operasional harian klinik hewan secara lokal.
 
 ### Batasan Lingkup (Scope)
-- **Lingkup Lokal / Internal:** Pasien (pemilik hewan) **tidak** dapat mendaftar atau mengakses sistem secara mandiri. Seluruh pencatatan dilakukan oleh staf internal klinik.
+- **Lingkup Lokal / Internal:** Pasien (pemilik hewan) **tidak** dapat mendaftar atau login sendiri. Seluruh data diinput oleh staf internal klinik.
 - **4 Aktor Internal (RBAC — Role-Based Access Control):**
-  1. **Admin:** Mengelola akun user & hak akses, data master dokter & jadwal praktik, memantau dashboard harian, dan melihat laporan kunjungan serta pendapatan.
+  1. **Admin:** Mengelola akun user & role, mengelola data master dokter & jadwal praktik, memantau dashboard harian, dan melihat laporan kunjungan serta pendapatan.
   2. **Resepsionis:** Mengelola data pemilik & profil hewan peliharaan, mendaftarkan pasien ke antrean harian, memilih dokter tujuan, dan memantau status antrean.
-  3. **Dokter:** Melihat daftar antrean pasien yang ditugaskan, memeriksa riwayat rekam medis hewan, dan mengisi form hasil pemeriksaan.
-  4. **Kasir:** Melihat tagihan dari hasil pemeriksaan, memproses transaksi pembayaran, dan mencetak nota pembayaran (PDF).
+  3. **Dokter:** Melihat antrean pasien yang ditugaskan kepadanya, memeriksa riwayat rekam medis hewan, dan mengisi hasil pemeriksaan (keluhan, diagnosa, tindakan medis).
+  4. **Kasir:** Melihat daftar pemeriksaan yang selesai, menghitung & memproses pembayaran (`biaya_jasa` + `biaya_obat`), mengubah status menjadi `lunas`, dan mencetak nota PDF.
+
+---
+
+## 🔄 Alur Bisnis End-to-End (Kontrak Antar-Modul)
+
+Agar modul Resepsionis, Dokter, dan Kasir terhubung tanpa miskomunikasi, seluruh anggota wajib mengikuti alur status berikut:
+
+```text
+[1. Resepsionis]                         [2. Dokter]                              [3. Kasir]
+Input Pemilik & Hewan                    Buka Antrean (status: menunggu)          Lihat Pemeriksaan yang belum lunas
+        │                                        │                                        │
+        ▼                                        ▼                                        ▼
+Buat Antrean                             Klik "Periksa"                           Input biaya_jasa & biaya_obat
+(status = 'menunggu',                    (Antrean -> 'diperiksa')                 Panggil hitungTotal(...)
+ nomor_antrean = max+1 hari ini)                 │                                        │
+                                                 ▼                                        ▼
+                                         Cek Riwayat Medis Hewan                  Simpan Pembayaran (status_bayar = 'lunas')
+                                         Simpan Pemeriksaan                               │
+                                         (Antrean -> 'selesai')                           ▼
+                                                                                  [Opsional] Cetak Nota PDF
+```
 
 ---
 
 ## ✅ Kepatuhan Ketentuan Tugas Besar PBO 2026/2027
 
-Checklist pemenuhan syarat minimal dari dokumen *Aturan Tugas Besar PBO 2026/2027*:
-
-| Ketentuan | Status / Rencana Implementasi |
+| Ketentuan Wajib | Implementasi di Proyek Ini |
 | :--- | :--- |
-| **Bahasa & GUI** | **Java (JDK 17+)** dengan **Java Swing** (`JFrame`, `JPanel`, `JTable`, dll.) |
-| **Database (DBMS)** | **MySQL / MariaDB** via JDBC (`mysql-connector-j`) + ekspor file `database/klinik_hewan.sql` |
-| **Minimal 3 Tabel (Auth, Master, Transaksi)** | Menggunakan **7 tabel**: Auth (`users`), Master (`dokters`, `pemiliks`, `hewans`), Transaksi (`antreans`, `pemeriksaans`, `pembayarans`) |
-| **CRUD pada seluruh tabel** | Setiap modul memiliki operasi Create, Read, Update, Delete melalui layer DAO |
-| **Menampilkan isi minimal 2 tabel** | Seluruh modul menampilkan data dalam `JTable` (Antrean, Pasien, Dokter, Pemeriksaan, Pembayaran, Laporan) |
-| **Dapat dijalankan via `.jar`** | Fat/Runnable JAR (`Tubes-PBO-Sahabat-Sejati.jar`) |
-| **Prinsip PBO: Enkapsulasi** | Seluruh atribut model bersifat `private` dengan *getter* dan *setter* tervalidasi |
-| **Prinsip PBO: Pewarisan (*Inheritance*)** | `User`, `Dokter`, dan `Pemilik` mewarisi superclass `Person` |
-| **Prinsip PBO: Polimorfisme** | **Overriding:** `tampilInfo()` pada `Person`, `User`, `Dokter`, `Pemilik`<br>**Overloading:** `hitungTotal(double biayaJasa)` & `hitungTotal(double biayaJasa, double biayaObat)` pada `Pembayaran` |
-| **Prinsip PBO: Asosiasi** | Relasi antar objek (`Pemilik`–`Hewan`, `Dokter`–`Antrean`, `Hewan`–`Antrean`, `Antrean`–`Pemeriksaan`, `Pemeriksaan`–`Pembayaran`, `User`–`Pembayaran`) |
-| **Prinsip PBO: Interface** | `<<interface>> CetakNota` diimplementasikan oleh kelas `Pembayaran` |
-
-### Berkas Pengumpulan Akhir
-- [ ] **Dokumentasi Aplikasi** (`.pdf`/`.docx`) — cara menjalankan, daftar fitur, panduan pengguna
-- [ ] **Laporan Tugas Besar** — sesuai outline: *Latar Belakang, Rumusan, Tujuan, Gambaran Umum, Desain Sistem (ERD, Use Case, Class Diagram), Screenshot & Penjelasan Fitur, Kesimpulan*
-- [ ] **Archive (`.zip`/`.rar`)** berisi:
-  - Source code project IDE
-  - File database (`klinik_hewan.sql`)
-  - Runnable JAR (`Tubes-PBO-Sahabat-Sejati.jar`)
+| **Bahasa & GUI** | **Java (JDK 17+)** dengan **Java Swing** |
+| **Database (DBMS)** | **MySQL / MariaDB** via JDBC (`mysql-connector-j`) + file `database/klinik_hewan.sql` |
+| **Minimal 3 Tabel (Auth, Master, Transaksi)** | **7 Tabel**: Auth (`users`), Master (`dokters`, `pemiliks`, `hewans`), Transaksi (`antreans`, `pemeriksaans`, `pembayarans`) |
+| **CRUD pada seluruh tabel** | Setiap tabel memiliki DAO lengkap (`create`, `read/getAll`, `update`, `delete`) |
+| **Menampilkan isi minimal 2 tabel** | Seluruh modul menampilkan data ke `JTable` |
+| **Dapat dijalankan via `.jar`** | Fat/Runnable JAR: `Tubes-PBO-Sahabat-Sejati.jar` |
+| **PBO: Enkapsulasi** | Semua field model `private` dengan getter & setter |
+| **PBO: Pewarisan (*Inheritance*)** | `abstract class Person` diturunkan ke `User`, `Dokter`, dan `Pemilik` |
+| **PBO: Polimorfisme** | **Overriding:** `tampilInfo()` pada `User`, `Dokter`, `Pemilik`<br>**Overloading:** `hitungTotal(double biayaJasa)` & `hitungTotal(double biayaJasa, double biayaObat)` pada `Pembayaran` |
+| **PBO: Asosiasi / Agregasi** | `Pemilik` 1 — 1..* `Hewan`, `Dokter` 1 — 0..* `Antrean`, `Hewan` 1 — 0..* `Antrean`, `Antrean` 1 — 0..1 `Pemeriksaan`, `Pemeriksaan` 1 — 0..1 `Pembayaran` |
+| **PBO: Interface** | `<<interface>> CetakNota` diimplementasikan oleh `Pembayaran` |
 
 ---
 
 ## 🎨 Panduan Pewarnaan & UI (Design System)
 
-Agar tampilan antarmuka Java Swing yang dikerjakan oleh 3 anggota tetap konsisten, gunakan palet warna **Clinical Teal & Warm Neutral** berikut ini (sudah disiapkan di kelas utilitas `ThemeColors.java`):
+Seluruh komponen Swing wajib mengambil konstanta warna dan font dari `ThemeColors.java` agar antarmuka konsisten di semua modul:
 
 ### Palet Warna Utama
 
-| Token | Nama Warna | Hex | RGB | Penggunaan di Java Swing |
+| Token | Nama | Hex | RGB | Penggunaan di Swing |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRIMARY` | **Clinical Teal** | `#0F766E` | `(15, 118, 110)` | Sidebar, Header utama, Tombol aksi utama (*Simpan*, *Daftar*, *Proses*) |
-| `PRIMARY_DARK` | **Deep Teal** | `#115E59` | `(17, 94, 89)` | Hover state tombol utama, menu sidebar aktif |
-| `PRIMARY_LIGHT` | **Soft Mint** | `#CCFBF1` | `(204, 251, 241)` | Highlight baris terpilih, badge info ringan, aksen kartu statistik |
-| `SECONDARY` | **Warm Amber** | `#D97706` | `(217, 119, 6)` | Tombol aksi sekunder (*Edit*, *Cetak Nota*), highlight perhatian |
-| `BG_APP` | **Alabaster White** | `#F8FAFC` | `(248, 250, 252)` | Background utama area konten (*Main Content Panel*) |
-| `BG_CARD` | **Pure White** | `#FFFFFF` | `(255, 255, 255)` | Panel kartu, form input, background `JTable` |
-| `BORDER` | **Slate Border** | `#CBD5E1` | `(203, 213, 225)` | Garis tepi input field, pembatas tabel, border kartu |
-| `TEXT_PRIMARY` | **Charcoal Slate** | `#1E293B` | `(30, 41, 59)` | Judul halaman, isi tabel, teks utama |
-| `TEXT_MUTED` | **Cool Gray** | `#64748B` | `(100, 116, 139)` | Label sub-judul, placeholder, timestamp |
+| `PRIMARY` | Clinical Teal | `#0F766E` | `(15, 118, 110)` | Sidebar, Header, Tombol utama (*Simpan*, *Daftar*, *Proses*) |
+| `PRIMARY_DARK` | Deep Teal | `#115E59` | `(17, 94, 89)` | Hover tombol utama, menu sidebar aktif |
+| `PRIMARY_LIGHT` | Soft Mint | `#CCFBF1` | `(204, 251, 241)` | Highlight baris `JTable`, aksen kartu statistik |
+| `SECONDARY` | Warm Amber | `#D97706` | `(217, 119, 6)` | Tombol aksi sekunder (*Edit*, *Cetak Nota*) |
+| `BG_APP` | Alabaster White | `#F8FAFC` | `(248, 250, 252)` | Background panel konten utama |
+| `BG_CARD` | Pure White | `#FFFFFF` | `(255, 255, 255)` | Panel kartu, form input, background `JTable` |
+| `BORDER` | Slate Border | `#CBD5E1` | `(203, 213, 225)` | Border input field, garis tabel, border kartu |
+| `TEXT_PRIMARY` | Charcoal Slate | `#1E293B` | `(30, 41, 59)` | Judul halaman, isi tabel, teks utama |
+| `TEXT_MUTED` | Cool Gray | `#64748B` | `(100, 116, 139)` | Sub-judul, label sekunder, placeholder |
 
-### Warna Status (Badge / Tag)
+### Warna Badge Status
 
 | Status | Hex Background | Hex Teks | Konteks |
 | :--- | :--- | :--- | :--- |
-| **Menunggu / Belum Bayar** | `#FEF3C7` | `#B45309` | Antrean status `menunggu`, Pembayaran `belum_lunas` |
-| **Diperiksa / Proses** | `#DBEAFE` | `#1D4ED8` | Antrean status `diperiksa` |
-| **Selesai / Lunas** | `#DCFCE7` | `#15803D` | Antrean status `selesai`, Pembayaran `lunas` |
-| **Hapus / Error / Batal** | `#FEE2E2` | `#B91C1C` | Tombol *Hapus*, pesan validasi gagal |
+| `menunggu` / `belum_lunas` | `#FEF3C7` | `#B45309` | Antrean menunggu & tagihan belum dibayar |
+| `diperiksa` | `#DBEAFE` | `#1D4ED8` | Pasien sedang diperiksa dokter |
+| `selesai` / `lunas` | `#DCFCE7` | `#15803D` | Pemeriksaan selesai & pembayaran lunas |
+| `hapus` / `error` | `#FEE2E2` | `#B91C1C` | Tombol *Hapus*, alert validasi gagal |
 
-### Tipografi & Spacing Standar (Swing)
-- **Font Utama:** `Segoe UI` (Windows) / `SF Pro Text` atau `SansSerif` (macOS/Linux)
-  - Judul Halaman: `Bold, 20pt`
-  - Sub-judul / Header Kartu: `Bold, 14pt`
-  - Teks Normal / Tabel / Input: `Plain, 13pt`
-  - Tombol: `Bold, 13pt` (tinggi standar `36px`, padding horizontal `16px`)
-- **Ukuran Window Minimum:** `1200 x 720 px` (Sidebar kiri `240px`, Konten kanan fleksibel).
+### Standar Layout & Tipografi
+- **Window Minimum:** `1200 x 720 px` (`SidebarPanel` lebar `240px`, area konten `CardLayout` fleksibel).
+- **Font:** `SansSerif` / `Segoe UI` — Judul `Bold 20pt`, Sub-judul `Bold 14pt`, Tabel/Input `Plain 13pt`, Tombol `Bold 13pt` (tinggi `36px`).
 
 ---
 
-## 🎯 Use Case & Alur Modul
+## 🎯 Use Case (Revisi Selaras)
 
-Sistem dibagi ke dalam **8 modul** dan **11 Use Case** utama:
+> **Catatan Revisi:** Use case di bawah telah dirapikan dari dokumen awal (memisahkan Login dari Manajemen User Admin, serta memperbaiki aktor pada UC Pembayaran menjadi **Kasir** dan UC Laporan menjadi **Admin**).
 
-### Daftar Use Case
-
-| Kode | Use Case | Aktor | Modul | Ringkasan |
+| Kode | Use Case | Aktor | Modul | Deskripsi |
 | :--- | :--- | :--- | :--- | :--- |
-| **UC-01** | Login & Manajemen User | Admin, Resepsionis, Dokter, Kasir | Login & User | Autentikasi masuk/keluar & pengelolaan akun/role oleh Admin |
-| **UC-02** | Lihat Dashboard | Admin | Dashboard | Ringkasan jumlah pasien harian, antrean aktif, dan kunjungan |
-| **UC-03** | Kelola Data Dokter | Admin | Manajemen Dokter | CRUD data dokter hewan, spesialisasi, dan jadwal praktik |
-| **UC-04** | Kelola Data Pasien | Resepsionis *(Dokter: view)* | Manajemen Pasien | CRUD data pemilik dan profil hewan peliharaan |
-| **UC-05** | Daftarkan Antrean | Resepsionis | Pendaftaran Antrean | Mendaftarkan hewan ke antrean harian & memilih dokter tujuan |
-| **UC-06** | Lihat Antrean | Dokter | Pendaftaran Antrean | Melihat daftar pasien yang menunggu sesuai urutan antrean |
-| **UC-07** | Isi Pemeriksaan | Dokter | Pemeriksaan | Mengisi keluhan, diagnosa, dan tindakan medis (`<<include>>` UC-08) |
-| **UC-08** | Lihat Riwayat Rekam Medis | Dokter | Pemeriksaan | Melihat riwayat pemeriksaan hewan sebelumnya |
-| **UC-09** | Proses Pembayaran | Kasir | Pembayaran | Menghitung total biaya layanan & mencatat pelunasan |
-| **UC-10** | Cetak Nota | Kasir | Pembayaran | Mencetak bukti pembayaran PDF (`<<extend>>` UC-09) |
-| **UC-11** | Lihat Laporan | Admin | Laporan | Rekap kunjungan pasien & transaksi pembayaran berdasarkan periode |
-
-### Diagram Alur Use Case
+| **UC-01** | Login & Logout | Admin, Resepsionis, Dokter, Kasir | Autentikasi | Validasi username/password dan pengalihan dashboard sesuai `role` (RBAC) |
+| **UC-02** | Kelola Akun User | Admin | Manajemen User | CRUD akun staf klinik (`admin`, `resepsionis`, `dokter`, `kasir`) |
+| **UC-03** | Lihat Dashboard | Admin | Dashboard | Menampilkan ringkasan pasien hari ini, antrean aktif, dan total kunjungan |
+| **UC-04** | Kelola Data Dokter | Admin | Manajemen Dokter | CRUD data dokter hewan, spesialisasi, dan jadwal praktik |
+| **UC-05** | Kelola Data Pasien | Resepsionis | Manajemen Pasien | CRUD data pemilik dan profil hewan peliharaan |
+| **UC-06** | Daftarkan Antrean | Resepsionis | Antrean | Mendaftarkan hewan ke antrean harian, memilih dokter, dan memantau status |
+| **UC-07** | Lihat Antrean Dokter | Dokter | Pemeriksaan | Melihat daftar antrean pasien yang ditujukan ke dokter yang sedang login |
+| **UC-08** | Isi Pemeriksaan | Dokter | Pemeriksaan | Mengisi keluhan, diagnosa, dan tindakan medis (`<<include>>` UC-09) |
+| **UC-09** | Lihat Riwayat Rekam Medis | Dokter | Pemeriksaan | Melihat riwayat pemeriksaan hewan dari kunjungan sebelumnya |
+| **UC-10** | Proses Pembayaran | Kasir | Pembayaran | Menghitung `biaya_jasa` & `biaya_obat`, memilih metode bayar, dan melunasi tagihan |
+| **UC-11** | Cetak Nota | Kasir | Pembayaran | Mencetak bukti pembayaran ke PDF (`<<extend>>` UC-10) |
+| **UC-12** | Lihat Laporan | Admin | Laporan | Rekap kunjungan pasien dan total pendapatan berdasarkan rentang tanggal |
 
 ```mermaid
 flowchart LR
@@ -125,146 +127,152 @@ flowchart LR
     Dokter([👤 Dokter])
     Kasir([👤 Kasir])
 
-    subgraph Sistem_Klinik_Hewan ["Sistem Informasi Klinik Hewan"]
-        UC01["UC-01: Login & Manajemen User"]
-        UC02["UC-02: Lihat Dashboard"]
-        UC03["UC-03: Kelola Data Dokter"]
-        UC11["UC-11: Lihat Laporan"]
+    subgraph Klinik_Hewan ["Sistem Informasi Klinik Hewan (Java Swing)"]
+        UC01["UC-01: Login & Logout"]
+        UC02["UC-02: Kelola Akun User"]
+        UC03["UC-03: Lihat Dashboard"]
+        UC04["UC-04: Kelola Data Dokter"]
+        UC12["UC-12: Lihat Laporan"]
 
-        UC04["UC-04: Kelola Data Pasien"]
-        UC05["UC-05: Daftarkan Antrean"]
+        UC05["UC-05: Kelola Data Pasien"]
+        UC06["UC-06: Daftarkan Antrean"]
 
-        UC06["UC-06: Lihat Antrean"]
-        UC07["UC-07: Isi Pemeriksaan"]
-        UC08["UC-08: Lihat Riwayat Rekam Medis"]
+        UC07["UC-07: Lihat Antrean Dokter"]
+        UC08["UC-08: Isi Pemeriksaan"]
+        UC09["UC-09: Lihat Riwayat Rekam Medis"]
 
-        UC09["UC-09: Proses Pembayaran"]
-        UC10["UC-10: Cetak Nota"]
+        UC10["UC-10: Proses Pembayaran"]
+        UC11["UC-11: Cetak Nota PDF"]
     end
 
     Admin --> UC01
     Admin --> UC02
     Admin --> UC03
-    Admin --> UC11
+    Admin --> UC04
+    Admin --> UC12
 
     Resepsionis --> UC01
-    Resepsionis --> UC04
     Resepsionis --> UC05
+    Resepsionis --> UC06
 
     Dokter --> UC01
-    Dokter --> UC06
     Dokter --> UC07
-    UC07 -. "<<include>>" .-> UC08
+    Dokter --> UC08
+    UC08 -. "<<include>>" .-> UC09
 
     Kasir --> UC01
-    Kasir --> UC09
-    UC10 -. "<<extend>>" .-> UC09
+    Kasir --> UC10
+    UC11 -. "<<extend>>" .-> UC10
 ```
 
 ---
 
-## 🗄️ Entity Relationship Diagram (ERD)
+## 🗄️ Entity Relationship Diagram (ERD — Revisi Selaras)
 
-Database terdiri dari **7 tabel** yang saling berelasi:
+> **Catatan Revisi:** Seluruh nama tabel dan kolom diseragamkan ke `snake_case`, PK diseragamkan menjadi `id`, kolom `no_hp` ditambahkan di `users` (selaras dengan `Person`), serta `biaya_jasa` dan `biaya_obat` ditambahkan di `pembayarans` agar cocok dengan method overloading `hitungTotal()`.
 
 ```mermaid
 erDiagram
-    USERS {
-        int id PK
-        varchar username
-        varchar password
-        varchar nama_lengkap
+    users {
+        int id PK "AUTO_INCREMENT"
+        varchar username UK "NOT NULL"
+        varchar password "NOT NULL"
+        varchar nama "NOT NULL"
+        varchar no_hp "NOT NULL"
         enum role "admin | resepsionis | dokter | kasir"
-        timestamp created_at
+        timestamp created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
-    DOKTERS {
-        int id PK
-        int users_id FK
-        varchar nama_dokter
-        varchar spesialisasi
-        varchar no_hp
-        varchar jadwal_praktik
+    dokters {
+        int id PK "AUTO_INCREMENT"
+        int user_id FK "NULLABLE, UNIQUE -> users.id"
+        varchar nama "NOT NULL"
+        varchar no_hp "NOT NULL"
+        varchar spesialisasi "NOT NULL"
+        varchar jadwal_praktik "NOT NULL"
     }
 
-    PEMILIKS {
-        int id PK
-        varchar nama_pemilik
-        varchar no_hp
-        text alamat
+    pemiliks {
+        int id PK "AUTO_INCREMENT"
+        varchar nama "NOT NULL"
+        varchar no_hp "NOT NULL"
+        text alamat "NOT NULL"
     }
 
-    HEWANS {
-        int id PK
-        int pemilik_id FK
-        varchar nama_hewan
-        varchar jenis_hewan
-        varchar ras
-        int umur
-        varchar jenis_kelamin
-        decimal berat_badan
+    hewans {
+        int id PK "AUTO_INCREMENT"
+        int pemilik_id FK "NOT NULL -> pemiliks.id"
+        varchar nama_hewan "NOT NULL"
+        varchar jenis_hewan "NOT NULL"
+        varchar ras "NOT NULL"
+        int umur "NOT NULL"
+        enum jenis_kelamin "Jantan | Betina"
+        decimal berat_badan "DECIMAL(5,2)"
     }
 
-    ANTREANS {
-        int id PK
-        int hewan_id FK
-        int dokter_id FK
-        int nomor_antrean
-        date tanggal_kunjungan
+    antreans {
+        int id PK "AUTO_INCREMENT"
+        int hewan_id FK "NOT NULL -> hewans.id"
+        int dokter_id FK "NOT NULL -> dokters.id"
+        int nomor_antrean "NOT NULL"
+        date tanggal_kunjungan "NOT NULL"
         enum status "menunggu | diperiksa | selesai"
     }
 
-    PEMERIKSAANS {
-        int id PK
-        int antrean_id FK
-        int hewan_id FK
-        int dokter_id FK
-        text keluhan
-        text diagnosa
-        text tindakan_medis
-        date tanggal_periksa
+    pemeriksaans {
+        int id PK "AUTO_INCREMENT"
+        int antrean_id FK "UNIQUE, NOT NULL -> antreans.id"
+        int hewan_id FK "NOT NULL -> hewans.id"
+        int dokter_id FK "NOT NULL -> dokters.id"
+        text keluhan "NOT NULL"
+        text diagnosa "NOT NULL"
+        text tindakan_medis "NOT NULL"
+        date tanggal_periksa "NOT NULL"
     }
 
-    PEMBAYARANS {
-        int unique_id PK
-        int pemeriksaan_id FK
-        int kasir_id FK
-        decimal total_biaya
-        varchar metode_bayar
+    pembayarans {
+        int id PK "AUTO_INCREMENT"
+        int pemeriksaan_id FK "UNIQUE, NOT NULL -> pemeriksaans.id"
+        int kasir_id FK "NOT NULL -> users.id"
+        decimal biaya_jasa "DECIMAL(12,2)"
+        decimal biaya_obat "DECIMAL(12,2) DEFAULT 0"
+        decimal total_biaya "DECIMAL(12,2)"
+        enum metode_bayar "Tunai | QRIS | Transfer | Debit"
         enum status_bayar "belum_lunas | lunas"
-        datetime tanggal_bayar
+        datetime tanggal_bayar "NULLABLE"
     }
 
-    USERS ||--o| DOKTERS : "memiliki profil"
-    USERS ||--o{ PEMBAYARANS : "memproses (kasir_id)"
-    PEMILIKS ||--|{ HEWANS : "memiliki"
-    HEWANS ||--o{ ANTREANS : "terdaftar di"
-    DOKTERS ||--o{ ANTREANS : "menangani"
-    ANTREANS ||--o| PEMERIKSAANS : "menghasilkan"
-    HEWANS ||--o{ PEMERIKSAANS : "riwayat medis"
-    DOKTERS ||--o{ PEMERIKSAANS : "memeriksa"
-    PEMERIKSAANS ||--o| PEMBAYARANS : "ditagihkan ke"
+    users ||--o| dokters : "akun login dokter"
+    users ||--o{ pembayarans : "memproses (kasir_id)"
+    pemiliks ||--|{ hewans : "memiliki"
+    hewans ||--o{ antreans : "terdaftar di"
+    dokters ||--o{ antreans : "menangani"
+    antreans ||--o| pemeriksaans : "menghasilkan"
+    hewans ||--o{ pemeriksaans : "riwayat medis"
+    dokters ||--o{ pemeriksaans : "memeriksa"
+    pemeriksaans ||--o| pembayarans : "ditagihkan ke"
 ```
 
 ---
 
-## 🧩 Class Diagram (Model Domain & Prinsip PBO)
+## 🧩 Class Diagram (Revisi Selaras dengan ERD & PBO)
 
-Desain kelas di bawah ini menerapkan **Enkapsulasi**, **Pewarisan**, **Polimorfisme**, **Asosiasi**, dan **Interface** sesuai aturan Tugas Besar PBO:
+> **Catatan Revisi:** `Person` dijadikan `abstract class`, seluruh atribut disinkronkan 1:1 dengan kolom ERD (`jenisKelamin`, `tanggalKunjungan`, `biayaJasa`, `biayaObat`, `tanggalBayar`), dan tipe data menggunakan tipe Java standar.
 
 ```mermaid
 classDiagram
     class Person {
+        <<abstract>>
         -int id
         -String nama
         -String noHp
-        +tampilInfo() String
+        +tampilInfo()* String
     }
 
     class User {
         -String username
         -String password
-        -Role role
+        -String role
         -Timestamp createdAt
         +login(String username, String pass) boolean
         +logout() void
@@ -304,10 +312,10 @@ classDiagram
         -int hewanId
         -int dokterId
         -int nomorAntrean
-        -Date tanggalKunjungan
-        -StatusAntrean status
+        -LocalDate tanggalKunjungan
+        -String status
         +daftarAntrean() void
-        +ubahStatus(StatusAntrean status) void
+        +ubahStatus(String status) void
     }
 
     class Pemeriksaan {
@@ -318,7 +326,7 @@ classDiagram
         -String keluhan
         -String diagnosa
         -String tindakanMedis
-        -Date tanggalPeriksa
+        -LocalDate tanggalPeriksa
         +simpanRekamMedis() boolean
         +getDetailTindakan() String
     }
@@ -332,12 +340,14 @@ classDiagram
         -int id
         -int pemeriksaanId
         -int kasirId
+        -double biayaJasa
+        -double biayaObat
         -double totalBiaya
         -String metodeBayar
-        -StatusBayar status
-        -Timestamp tanggalBayar
+        -String statusBayar
+        -LocalDateTime tanggalBayar
         +hitungTotal(double biayaJasa) double
-        +hitungTotal(double biayaJasa, double obat) double
+        +hitungTotal(double biayaJasa, double biayaObat) double
         +cetakNota() File
     }
 
@@ -354,43 +364,32 @@ classDiagram
     CetakNota <|.. Pembayaran : implements
 ```
 
-### Ringkasan Penerapan 5 Prinsip PBO
-1. **Enkapsulasi:** Semua field pada model (`Person`, `User`, `Dokter`, `Pemilik`, `Hewan`, `Antrean`, `Pemeriksaan`, `Pembayaran`) dideklarasikan `private` dan diakses melalui getter/setter.
-2. **Pewarisan (*Inheritance*):** `Person` menjadi parent class bagi `User`, `Dokter`, dan `Pemilik` untuk mewarisi `id`, `nama`, `noHp`, dan `tampilInfo()`.
-3. **Polimorfisme:**
-   - *Method Overriding:* `tampilInfo()` di-override di `User`, `Dokter`, dan `Pemilik` agar menampilkan detail spesifik masing-masing peran.
-   - *Method Overloading:* `hitungTotal(double biayaJasa)` dan `hitungTotal(double biayaJasa, double biayaObat)` pada kelas `Pembayaran`.
-4. **Asosiasi & Agregasi:** Hubungan antar objek seperti `Pemilik` memiliki `List<Hewan>`, `Antrean` menghubungkan `Hewan` dan `Dokter`, serta `Pemeriksaan` terhubung ke `Pembayaran`.
-5. **Interface:** `CetakNota` mendefinisikan kontrak `cetakNota()` yang diimplementasikan oleh kelas `Pembayaran`.
-
 ---
 
-## 📁 Struktur Folder Proyek (Java Swing + JDBC)
-
-Gunakan struktur package berikut agar kode terorganisir dan meminimalkan konflik saat merge Git:
+## 📁 Struktur Folder Proyek
 
 ```text
 Tubes-PBO-Sahabat-Sejati/
 ├── database/
-│   └── klinik_hewan.sql              # DDL & dummy data awal (7 tabel)
-├── lib/                              # Library eksternal (mysql-connector-j, itextpdf/openpdf)
+│   └── klinik_hewan.sql              # DDL 7 tabel + dummy data awal
+├── lib/                              # mysql-connector-j.jar, openpdf.jar
 ├── src/
 │   └── com/klinikhewan/
-│       ├── Main.java                 # Entry point aplikasi
+│       ├── Main.java
 │       ├── config/
-│       │   └── DatabaseConnection.java   # Koneksi JDBC MySQL (Singleton)
+│       │   └── DatabaseConnection.java
 │       ├── model/
-│       │   ├── Person.java           # Superclass
-│       │   ├── User.java             # Subclass Person
-│       │   ├── Dokter.java           # Subclass Person
-│       │   ├── Pemilik.java          # Subclass Person
+│       │   ├── Person.java           # abstract superclass
+│       │   ├── User.java
+│       │   ├── Dokter.java
+│       │   ├── Pemilik.java
 │       │   ├── Hewan.java
 │       │   ├── Antrean.java
 │       │   ├── Pemeriksaan.java
-│       │   ├── Pembayaran.java       # Implements CetakNota
+│       │   ├── Pembayaran.java       # implements CetakNota
 │       │   └── interfaces/
-│       │       └── CetakNota.java    # Interface cetak nota PDF
-│       ├── dao/                      # Data Access Object (CRUD SQL per tabel)
+│       │       └── CetakNota.java
+│       ├── dao/
 │       │   ├── UserDAO.java
 │       │   ├── DokterDAO.java
 │       │   ├── PemilikDAO.java
@@ -398,13 +397,13 @@ Tubes-PBO-Sahabat-Sejati/
 │       │   ├── AntreanDAO.java
 │       │   ├── PemeriksaanDAO.java
 │       │   └── PembayaranDAO.java
-│       ├── view/                     # Java Swing UI
+│       ├── view/
 │       │   ├── components/
-│       │   │   ├── ThemeColors.java  # Konstanta palet warna & font
-│       │   │   ├── SidebarPanel.java # Navigasi sesuai role (RBAC)
+│       │   │   ├── ThemeColors.java
+│       │   │   ├── SidebarPanel.java
 │       │   │   └── StatusBadgeRenderer.java
 │       │   ├── LoginFrame.java
-│       │   ├── MainFrame.java        # Shell utama (Sidebar + CardLayout)
+│       │   ├── MainFrame.java
 │       │   ├── admin/
 │       │   │   ├── DashboardPanel.java
 │       │   │   ├── UserManagementPanel.java
@@ -419,8 +418,8 @@ Tubes-PBO-Sahabat-Sejati/
 │       │   └── kasir/
 │       │       └── PembayaranPanel.java
 │       └── util/
-│           ├── SessionManager.java   # Menyimpan user yang sedang login
-│           └── PdfGenerator.java     # Helper export nota pembayaran ke PDF
+│           ├── SessionManager.java
+│           └── PdfGenerator.java
 └── README.md
 ```
 
@@ -428,64 +427,22 @@ Tubes-PBO-Sahabat-Sejati/
 
 ## 🤝 Pembagian Tugas 3 Anggota
 
-Pembagian dibagi secara vertikal (Model + DAO + UI per modul) sehingga setiap anggota bisa bekerja paralel tanpa saling menunggu:
-
-### 👤 Anggota 1 — Malika Alya Fauziahaty
-**Fokus:** *Fondasi Aplikasi, Autentikasi & Modul Admin*
-- **Model & Interface:** `Person.java`, `User.java`, `Dokter.java`
-- **Config & Util:** `DatabaseConnection.java`, `SessionManager.java`, `ThemeColors.java`
-- **DAO:** `UserDAO.java`, `DokterDAO.java`
-- **UI (Swing):**
-  - `LoginFrame.java` & `MainFrame.java` (termasuk `SidebarPanel.java` berbasis RBAC)
-  - `DashboardPanel.java` (UC-02: ringkasan pasien harian, antrean aktif, total kunjungan)
-  - `UserManagementPanel.java` (UC-01: CRUD akun user & role)
-  - `DokterManagementPanel.java` (UC-03: CRUD data dokter, spesialisasi, jadwal praktik)
-  - `LaporanPanel.java` (UC-11: rekap kunjungan & pendapatan per rentang tanggal)
-
-### 👤 Anggota 2 — Mochamad Ilmi Fasya Ar-Raffi
-**Fokus:** *Database Schema & Modul Resepsionis (Pasien & Antrean)*
-- **Database:** Membuat file `database/klinik_hewan.sql` (CREATE TABLE lengkap dengan PK/FK + data dummy awal untuk testing 4 role)
-- **Model:** `Pemilik.java`, `Hewan.java`, `Antrean.java`
-- **DAO:** `PemilikDAO.java`, `HewanDAO.java`, `AntreanDAO.java`
-- **UI (Swing):**
-  - `PasienManagementPanel.java` (UC-04: CRUD data pemilik dan profil hewan peliharaan)
-  - `AntreanPanel.java` (UC-05: daftar antrean harian, pilih dokter tujuan, penomoran otomatis harian, pantau/ubah status antrean)
-  - `StatusBadgeRenderer.java` (komponen pewarnaan status di `JTable`)
-
-### 👤 Anggota 3 — Andi Muhammad Nugua
-**Fokus:** *Modul Dokter, Modul Kasir (Pembayaran + PDF) & Packaging*
-- **Model & Interface:** `Pemeriksaan.java`, `CetakNota.java`, `Pembayaran.java` (termasuk overloading `hitungTotal`)
-- **DAO:** `PemeriksaanDAO.java`, `PembayaranDAO.java`
-- **Util:** `PdfGenerator.java` (implementasi cetak nota PDF)
-- **UI (Swing):**
-  - `AntreanDokterPanel.java` (UC-06: lihat antrean pasien yang ditugaskan ke dokter login)
-  - `PemeriksaanPanel.java` (UC-07 & UC-08: lihat riwayat rekam medis hewan & isi form keluhan, diagnosa, tindakan medis)
-  - `PembayaranPanel.java` (UC-09 & UC-10: lihat tagihan dari pemeriksaan selesai, proses bayar, update status lunas, cetak nota PDF)
-- **Build & Deliverable:** Konfigurasi build runnable `.jar` (`Tubes-PBO-Sahabat-Sejati.jar`) dan memastikan seluruh dependency terbawa.
+| Anggota | Tanggung Jawab File & Fitur |
+| :--- | :--- |
+| **1. Malika Alya Fauziahaty** | • **Model:** `Person`, `User`, `Dokter`<br>• **Core:** `DatabaseConnection`, `SessionManager`, `ThemeColors`, `LoginFrame`, `MainFrame`, `SidebarPanel`<br>• **DAO:** `UserDAO`, `DokterDAO`<br>• **Panel Admin:** `DashboardPanel` (UC-03), `UserManagementPanel` (UC-02), `DokterManagementPanel` (UC-04), `LaporanPanel` (UC-12) |
+| **2. Mochamad Ilmi Fasya Ar-Raffi** | • **Database:** `database/klinik_hewan.sql` (DDL + seed data 4 role, dokter, pemilik, hewan)<br>• **Model:** `Pemilik`, `Hewan`, `Antrean`<br>• **DAO:** `PemilikDAO`, `HewanDAO`, `AntreanDAO`<br>• **Panel Resepsionis:** `PasienManagementPanel` (UC-05), `AntreanPanel` (UC-06), `StatusBadgeRenderer` |
+| **3. Andi Muhammad Nugua** | • **Model & Interface:** `Pemeriksaan`, `CetakNota`, `Pembayaran` (`hitungTotal` overloading)<br>• **DAO:** `PemeriksaanDAO`, `PembayaranDAO`<br>• **Util:** `PdfGenerator`<br>• **Panel Dokter & Kasir:** `AntreanDokterPanel` (UC-07), `PemeriksaanPanel` (UC-08, UC-09), `PembayaranPanel` (UC-10, UC-11)<br>• **Packaging:** Build `Tubes-PBO-Sahabat-Sejati.jar` |
 
 ---
 
-## 🚀 Alur Kerja Git Kelompok (Agar Tidak Konflik)
+## 🚀 Alur Kerja Git Kelompok
 
-1. Selalu tarik perubahan terbaru sebelum mulai ngoding:
+1. Tarik update terbaru sebelum mulai mengerjakan fitur:
    ```bash
    git pull origin main
    ```
-2. Kerjakan fitur di branch masing-masing:
-   ```bash
-   git checkout -b feat/malika-admin
-   git checkout -b feat/ilmi-resepsionis
-   git checkout -b feat/nugua-dokter-kasir
-   ```
-3. Commit berkala dengan pesan yang jelas (`feat: ...`, `fix: ...`, `docs: ...`), lalu merge ke `main` setelah diuji.
-
----
-
-## 🛠️ Cara Menjalankan (Template Setelah Kode Selesai)
-
-1. Import `database/klinik_hewan.sql` ke MySQL/MariaDB.
-2. Sesuaikan konfigurasi database (host, port, user, password) di `DatabaseConnection.java`.
-3. Jalankan melalui IDE (`Main.java`) atau jalankan file JAR:
+2. Bekerja di branch masing-masing (`feat/malika-admin`, `feat/ilmi-resepsionis`, `feat/nugua-dokter-kasir`), lalu lakukan *Pull Request* / merge ke `main` setelah diuji.
+3. Jalankan aplikasi dari JAR setelah build:
    ```bash
    java -jar Tubes-PBO-Sahabat-Sejati.jar
    ```
