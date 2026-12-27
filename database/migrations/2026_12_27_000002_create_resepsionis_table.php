@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('resepsionis', function (Blueprint $table) {
+            $table->id('id_resepsionis');
+            $table->string('username')->unique();
+            $table->string('password');
+            $table->string('nama_resepsionis');
+            $table->string('no_hp', 20);
+            $table->enum('shift', ['Pagi', 'Siang', 'Sore']);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('resepsionis');
+    }
+};
