@@ -596,19 +596,6 @@ Tubes-PBO-Sahabat-Sejati/
 
 ---
 
-## 📚 Modul Pengerjaan Step-by-Step per Anggota
-
-Setiap anggota memiliki panduan langkah demi langkah lengkap per berkas (disusun bergaya modul praktikum):
-
-1. **[Modul 1 — Andi Muhammad Nugua (`feat/nugua-core-transaksi`)](docs/modul/MODUL-1-ANDI-MUHAMMAD-NUGUA.md)** *(Dikerjakan Pertama)*  
-   Database 9 tabel, Multi-Guard Auth (4 peran), OOP Core (`PegawaiKlinik`, `CetakNota`), Modul Dokter, Modul Kasir (PDF), & Laporan Admin.
-2. **[Modul 2 — Malika Alya Fauziahaty (`feat/malika-admin`)](docs/modul/MODUL-2-MALIKA-ALYA-FAUZIAHATY.md)**  
-   Layout Blade Clinical Teal (`layouts/app.blade.php`), entitas `Admin`, dan CRUD Master Staf (`Admin`, `Dokter`, `Resepsionis`, `Kasir`).
-3. **[Modul 3 — Mochamad Ilmi Fasya Ar-Raffi (`feat/ilmi-resepsionis`)](docs/modul/MODUL-3-MOCHAMAD-ILMI-FASYA.md)**  
-   Entitas `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`, dan CRUD Pasien serta Antrean Harian.
-
----
-
 ## 🛠️ Cara Menjalankan Project Laravel Lokal
 
 ```bash
