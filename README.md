@@ -281,6 +281,10 @@ erDiagram
 
     pemeriksaans ||--o| pembayarans : "ditagihkan"
     kasirs ||--o{ pembayarans : "memproses"
+
+    admins ||..o{ dokters : "kelola"
+    admins ||..o{ resepsionis : "kelola"
+    admins ||..o{ kasirs : "kelola"
 ```
 
 ---
@@ -293,14 +297,14 @@ Class Diagram di bawah ini memetakan **persis** struktur class PHP di dalam fold
 classDiagram
     namespace App_Contracts_Interface {
         class CetakNota {
-            <<Interface | app/Contracts/CetakNota.php>>
+            <<Interface>>
             +cetakNota() Response
         }
     }
 
     namespace App_Models_Base {
         class PegawaiKlinik {
-            <<Abstract Entity | app/Models/Base/PegawaiKlinik.php>>
+            <<Abstract>>
             #string username
             #string password
             #string no_hp
@@ -315,7 +319,7 @@ classDiagram
 
     namespace App_Models_Entities {
         class Admin {
-            <<Entity | app/Models/Admin.php>>
+            <<Entity>>
             -int id_admin
             -string nama_admin
             -string jabatan
@@ -327,7 +331,7 @@ classDiagram
         }
 
         class Resepsionis {
-            <<Entity | app/Models/Resepsionis.php>>
+            <<Entity>>
             -int id_resepsionis
             -string nama_resepsionis
             -string shift
@@ -340,7 +344,7 @@ classDiagram
         }
 
         class Dokter {
-            <<Entity | app/Models/Dokter.php>>
+            <<Entity>>
             -int id_dokter
             -string nama_dokter
             -string spesialisasi
@@ -356,7 +360,7 @@ classDiagram
         }
 
         class Kasir {
-            <<Entity | app/Models/Kasir.php>>
+            <<Entity>>
             -int id_kasir
             -string nama_kasir
             -string loket
@@ -369,7 +373,7 @@ classDiagram
         }
 
         class Pemilik {
-            <<Entity | app/Models/Pemilik.php>>
+            <<Entity>>
             -int id_pemilik
             -string nama_pemilik
             -string no_hp
@@ -379,7 +383,7 @@ classDiagram
         }
 
         class Hewan {
-            <<Entity | app/Models/Hewan.php>>
+            <<Entity>>
             -int id_hewan
             -int id_pemilik
             -string nama_hewan
@@ -395,7 +399,7 @@ classDiagram
         }
 
         class Antrean {
-            <<Entity | app/Models/Antrean.php>>
+            <<Entity>>
             -int id_antrean
             -int id_hewan
             -int id_dokter
@@ -411,7 +415,7 @@ classDiagram
         }
 
         class Pemeriksaan {
-            <<Entity | app/Models/Pemeriksaan.php>>
+            <<Entity>>
             -int id_pemeriksaan
             -int id_antrean
             -int id_hewan
@@ -429,7 +433,7 @@ classDiagram
         }
 
         class Pembayaran {
-            <<Entity | app/Models/Pembayaran.php>>
+            <<Entity>>
             -int id_pembayaran
             -int id_pemeriksaan
             -int id_kasir
@@ -449,14 +453,14 @@ classDiagram
 
     namespace App_Http_Controllers_Dan_Services {
         class AuthController {
-            <<Controller | app/Http/Controllers/AuthController.php>>
+            <<Controller>>
             +showLogin() View
             +login(Request r) RedirectResponse
             +logout(Request r) RedirectResponse
         }
 
         class AdminControllers {
-            <<Controllers | app/Http/Controllers/Admin/>>
+            <<Controllers>>
             +AdminController (Kelola Admin)
             +DokterController (Kelola Dokter)
             +ResepsionisController (Kelola Resepsionis)
@@ -467,21 +471,21 @@ classDiagram
         }
 
         class ResepsionisControllers {
-            <<Controllers | app/Http/Controllers/Resepsionis/>>
+            <<Controllers>>
             +PemilikController (Kelola Pemilik)
             +HewanController (Kelola Hewan)
             +AntreanController (Kelola Antrean)
         }
 
         class DokterPemeriksaanController {
-            <<Controller | app/Http/Controllers/Dokter/PemeriksaanController.php>>
+            <<Controller>>
             +indexAntrean() View
             +riwayatHewan(int id_hewan) View
             +storePemeriksaan(Request r) RedirectResponse
         }
 
         class KasirPembayaranController {
-            <<Controller | app/Http/Controllers/Kasir/PembayaranController.php>>
+            <<Controller>>
             +indexTagihan() View
             +prosesBayar(Request r) RedirectResponse
             +cetakNota(int id_pembayaran) Response
