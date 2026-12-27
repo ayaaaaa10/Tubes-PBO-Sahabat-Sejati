@@ -10,9 +10,9 @@
 
 | No | Nama Lengkap | Branch Tugas | Fokus Modul |
 | :-: | :--- | :--- | :--- |
-| **1** | **Malika Alya Fauziahaty** | `feat/malika-admin` | Auth Multi-Guard & RBAC, Layout Blade + Tailwind, `PegawaiKlinik` (Abstract) & `Admin`, Modul Admin (**Semua Kelola** + Laporan) |
-| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | `feat/ilmi-resepsionis` | Migrations & Seeders (9 Tabel), Entitas `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`, Modul Resepsionis |
-| **3** | **Andi Muhammad Nugua** | `feat/nugua-dokter-kasir` | Entitas `Dokter`, `Kasir`, `Pemeriksaan`, `Pembayaran`, Interface `CetakNota`, Modul Dokter & Modul Kasir (PDF) |
+| **1** | **Malika Alya Fauziahaty** | `feat/malika-admin` | Layout Blade + Tailwind (Clinical Teal), CRUD Master Staf Admin (`Admin`, `Dokter`, `Resepsionis`, `Kasir`) |
+| **2** | **Mochamad Ilmi Fasya Ar-Raffi** | `feat/ilmi-resepsionis` | Entitas `Pemilik`, `Hewan`, `Antrean` & Modul Resepsionis (CRUD Pemilik, Hewan/Pasien, Antrean Harian) |
+| **3** | **Andi Muhammad Nugua** | `feat/nugua-core-transaksi` | **Core & Fitur Kompleks:** 9 Migrations & Seeders, Multi-Guard Auth (4 Role) & RBAC, OOP Base & Interface (`PegawaiKlinik`, `CetakNota`), Modul Dokter (Rekam Medis & Pemeriksaan), Modul Kasir (Pembayaran & PDF Nota), serta Laporan & Kelola Transaksi Admin |
 
 ---
 
@@ -586,9 +586,9 @@ Tubes-PBO-Sahabat-Sejati/
 
 | Anggota | Tanggung Jawab File & Fitur |
 | :--- | :--- |
-| **1. Malika Alya Fauziahaty** | • **Auth Multi-Guard & RBAC:** `config/auth.php`, `AuthController`, `RoleMiddleware`, `login.blade.php`, `layouts/app.blade.php`<br>• **OOP Base & Entitas:** `PegawaiKlinik` (abstract), `Admin`<br>• **Controller & Views Admin (Semua Kelola):** `AdminController`, `DokterController`, `ResepsionisController`, `KasirController`, `Admin\PemeriksaanController`, `Admin\PembayaranController`, `LaporanController` + views `admin/*` |
-| **2. Mochamad Ilmi Fasya Ar-Raffi** | • **Database:** Migrations & Seeders untuk **9 tabel** sesuai ERD (`admins`, `resepsionis`, `dokters`, `kasirs`, `pemiliks`, `hewans`, `antreans`, `pemeriksaans`, `pembayarans`)<br>• **Entitas OOP:** `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`<br>• **Controller & Views Resepsionis:** `PemilikController`, `HewanController`, `AntreanController` + views `resepsionis/*` (juga dipakai oleh Admin) |
-| **3. Andi Muhammad Nugua** | • **Contract & Entitas OOP:** `CetakNota`, `Dokter`, `Kasir`, `Pemeriksaan`, `Pembayaran` (`hitungTotal`)<br>• **Controller & Views Dokter:** `Dokter\PemeriksaanController` (antrean `id_dokter`, riwayat medis `id_hewan`, form pemeriksaan) + views `dokter/*`<br>• **Controller & Views Kasir:** `Kasir\PembayaranController` (tagihan, proses bayar `id_kasir`, cetak nota PDF) + views `kasir/*` |
+| **1. Malika Alya Fauziahaty** | • **UI Layout:** `layouts/app.blade.php` (Sidebar, Navbar, Palet Clinical Teal & Badge Status)<br>• **Entitas:** `Admin` (mengimplementasikan method turunan dari `PegawaiKlinik`)<br>• **CRUD Master Admin:** `AdminController`, `DokterController`, `ResepsionisController`, `KasirController` + views `admin/admins`, `admin/dokters`, `admin/resepsionis`, `admin/kasirs` |
+| **2. Mochamad Ilmi Fasya Ar-Raffi** | • **Entitas:** `Resepsionis`, `Pemilik`, `Hewan`, `Antrean`<br>• **Controller & Views Resepsionis:** `PemilikController`, `HewanController`, `AntreanController` (CRUD pemilik, profil hewan, daftar & pantau status antrean harian) + views `resepsionis/*` |
+| **3. Andi Muhammad Nugua** | • **Database & Arsitektur:** Seluruh **9 Migrations & Seeders** (`admins`, `resepsionis`, `dokters`, `kasirs`, `pemiliks`, `hewans`, `antreans`, `pemeriksaans`, `pembayarans`)<br>• **Multi-Guard Auth & RBAC:** `config/auth.php` (4 guard terpisah), `AuthController`, `RoleMiddleware`, `login.blade.php`<br>• **Inti OOP & Kontrak:** `PegawaiKlinik` (abstract), `CetakNota` (interface), `Dokter`, `Kasir`, `Pemeriksaan`, `Pembayaran` (`hitungTotal` & `cetakNota` PDF)<br>• **Modul Transaksi & Laporan:** `Dokter\PemeriksaanController` (antrean dokter, riwayat rekam medis, isi pemeriksaan), `Kasir\PembayaranController` (tagihan, proses lunas, export PDF), `Admin\PemeriksaanController`, `Admin\PembayaranController`, `Admin\LaporanController` + views `dokter/*`, `kasir/*`, `admin/laporan` |
 
 ---
 
