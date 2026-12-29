@@ -9,11 +9,7 @@
 <body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-xl p-8">
         <div class="flex items-center gap-2.5 mb-6">
-            <div class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                </svg>
-            </div>
+            <img src="{{ asset('images/logo-sahabat-sejati.jpg') }}" alt="Logo Klinik Hewan Sahabat Sejati" class="w-9 h-9 rounded-lg border border-[#E2E8F0] object-cover shrink-0 bg-white">
             <span class="font-display font-bold text-sm text-[#0F172A]">Sahabat Sejati</span>
         </div>
 
