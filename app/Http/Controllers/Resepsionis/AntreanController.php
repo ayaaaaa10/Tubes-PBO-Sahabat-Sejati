@@ -31,34 +31,39 @@ class AntreanController extends Controller
             ->orderBy('nomor_antrean')
             ->get();
 
+        $dokters = Dokter::orderBy('id_dokter')->get()
+            ->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())
+            ->values();
+
+        $aktifDokterIds = $dokters->pluck('id_dokter')->all();
+        $allToday = $allToday->whereIn('id_dokter', $aktifDokterIds)->values();
+
         $totalAntreanHariIni = $allToday->count();
         $kepadatan = match (true) {
             $totalAntreanHariIni < 10 => [
                 'level' => 'sedikit',
                 'label' => 'Antrean Sedikit',
-                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (< 10). Waktu tunggu relatif cepat.",
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean aktif hari ini (< 10). Waktu tunggu relatif cepat.",
                 'classes' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
                 'badge' => 'bg-emerald-100 text-emerald-800',
             ],
             $totalAntreanHariIni < 20 => [
                 'level' => 'sedang',
                 'label' => 'Antrean Sedang',
-                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (10–19). Klinik dalam kondisi cukup ramai.",
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean aktif hari ini (10–19). Klinik dalam kondisi cukup ramai.",
                 'classes' => 'bg-amber-50 border-amber-200 text-amber-800',
                 'badge' => 'bg-amber-100 text-amber-800',
             ],
             default => [
                 'level' => 'penuh',
                 'label' => 'Antrean Penuh',
-                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (≥ 20). Antrean sudah penuh, informasikan perkiraan waktu tunggu ke pemilik.",
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean aktif hari ini (≥ 20). Antrean sudah penuh, informasikan perkiraan waktu tunggu ke pemilik.",
                 'classes' => 'bg-red-50 border-red-200 text-red-800',
                 'badge' => 'bg-red-100 text-red-800',
             ],
         };
 
-        $dokters = Dokter::orderBy('id_dokter')->get();
         $rekapDokter = $dokters
-            ->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())
             ->map(function (Dokter $d) use ($allToday) {
                 $milikDokter = $allToday->where('id_dokter', $d->id_dokter);
                 $sedang = $milikDokter->firstWhere('status', 'diperiksa');

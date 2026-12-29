@@ -123,6 +123,10 @@ class BulkPasienSeeder extends Seeder
         ): void {
             $pemilikIds = [];
             $now = now();
+            $dokterAktifIds = \App\Models\Dokter::all()
+                ->filter(fn (\App\Models\Dokter $d): bool => $d->isDalamJamPraktik())
+                ->pluck('id_dokter')
+                ->all();
 
             // Buat 140 pemilik baru (sebagian punya 2 hewan agar total tepat 200 pasien hewan)
             for ($p = 1; $p <= 140; $p++) {
@@ -169,7 +173,9 @@ class BulkPasienSeeder extends Seeder
                     ? ($i <= 6 ? 'menunggu' : ($i <= 9 ? 'diperiksa' : 'selesai'))
                     : 'selesai';
 
-                $dokterId = $dokterIds[array_rand($dokterIds)];
+                $dokterId = ($daysAgo === 0 && $dokterAktifIds !== [])
+                    ? $dokterAktifIds[array_rand($dokterAktifIds)]
+                    : $dokterIds[array_rand($dokterIds)];
                 $resepsionisId = $resepsionisIds !== [] ? $resepsionisIds[array_rand($resepsionisIds)] : null;
                 $keluhan = $keluhanList[array_rand($keluhanList)];
 
