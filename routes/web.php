@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
+use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
+use App\Http\Controllers\Admin\PemeriksaanController as AdminPemeriksaanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dokter\PemeriksaanController as DokterPemeriksaanController;
+use App\Http\Controllers\Kasir\PembayaranController as KasirPembayaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -15,4 +19,18 @@ Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(funct
     Route::get('/hewan/{id_hewan}/riwayat', [DokterPemeriksaanController::class, 'riwayatHewan'])->name('riwayat.hewan');
     Route::get('/pemeriksaan/{id_antrean}/create', [DokterPemeriksaanController::class, 'create'])->name('pemeriksaan.create');
     Route::post('/pemeriksaan/{id_antrean}', [DokterPemeriksaanController::class, 'store'])->name('pemeriksaan.store');
+});
+
+Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function () {
+    Route::get('/pembayaran', [KasirPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::post('/pembayaran/{id_pemeriksaan}', [KasirPembayaranController::class, 'proses'])->name('pembayaran.proses');
+    Route::get('/pembayaran/{id_pembayaran}/nota', [KasirPembayaranController::class, 'cetakNota'])->name('pembayaran.nota');
+});
+
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/pemeriksaan', [AdminPemeriksaanController::class, 'index'])->name('pemeriksaan.index');
+    Route::delete('/pemeriksaan/{pemeriksaan}', [AdminPemeriksaanController::class, 'destroy'])->name('pemeriksaan.destroy');
+    Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::delete('/pembayaran/{pembayaran}', [AdminPembayaranController::class, 'destroy'])->name('pembayaran.destroy');
+    Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
 });
