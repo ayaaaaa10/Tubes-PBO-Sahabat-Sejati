@@ -6,54 +6,54 @@
     <title>Riwayat Rekam Medis — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
+<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
         @include('dokter.partials.navbar', ['pageTitle' => 'Rekam Medis Hewan'])
 
-        <main class="flex-1 p-6 lg:p-8 max-w-5xl w-full">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div>
-                <h2 class="font-display text-2xl font-bold text-slate-900">Rekam Medis: {{ $hewan->nama_hewan }}</h2>
-                <p class="text-sm text-slate-500 mt-0.5">
-                    {{ $hewan->jenis_hewan }} ({{ $hewan->ras }}) · {{ $hewan->jenis_kelamin }} · {{ $hewan->umur }} thn · {{ $hewan->berat_badan }} kg
-                </p>
+        <main class="flex-1 p-6 lg:p-8 max-w-5xl w-full space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-[#111827]">Rekam Medis: {{ $hewan->nama_hewan }}</h2>
+                    <p class="text-sm text-[#6B7280] mt-0.5">
+                        {{ $hewan->jenis_hewan }} ({{ $hewan->ras }}) · {{ $hewan->jenis_kelamin }} · {{ $hewan->umur }} thn · {{ $hewan->berat_badan }} kg
+                    </p>
+                </div>
+                <a href="{{ route('dokter.antrean.index') }}" class="px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]">
+                    Kembali ke Antrean
+                </a>
             </div>
-            <a href="{{ route('dokter.antrean.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100">
-                Kembali ke Antrean
-            </a>
-        </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6 text-sm flex flex-wrap gap-6">
-            <div><span class="text-slate-500">Pemilik:</span> <strong class="text-slate-900">{{ $hewan->nama_pemilik }}</strong></div>
-            <div><span class="text-slate-500">No. HP:</span> <strong class="text-slate-900 tabular-nums">{{ $hewan->no_hp }}</strong></div>
-            <div><span class="text-slate-500">Alamat:</span> <strong class="text-slate-900">{{ $hewan->alamat }}</strong></div>
-        </div>
+            <div class="bg-white border border-[#E5E7EB] rounded-xl p-5 text-sm flex flex-wrap gap-6">
+                <div><span class="text-[#6B7280]">Pemilik:</span> <strong class="text-[#111827]">{{ $hewan->nama_pemilik }}</strong></div>
+                <div><span class="text-[#6B7280]">No. HP:</span> <strong class="text-[#111827] tabular-nums">{{ $hewan->no_hp }}</strong></div>
+                <div><span class="text-[#6B7280]">Alamat:</span> <strong class="text-[#111827]">{{ $hewan->alamat }}</strong></div>
+            </div>
 
-        <div class="space-y-4">
-            @forelse ($riwayat as $r)
-                <div class="bg-white border border-slate-200 rounded-xl p-5 text-sm space-y-2">
-                    <div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-2.5">
-                        <span class="font-display font-bold text-blue-700">{{ $r->tanggal_periksa }}</span>
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
-                            {{ $r->nama_dokter }} ({{ $r->spesialisasi }})
-                        </span>
+            <div class="space-y-4">
+                @forelse ($riwayat as $r)
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-5 text-sm space-y-2">
+                        <div class="flex flex-wrap justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
+                            <span class="font-display font-bold text-[#111827]">{{ $r->tanggal_periksa }}</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB] font-medium">
+                                {{ $r->nama_dokter }} ({{ $r->spesialisasi }})
+                            </span>
+                        </div>
+                        <p class="text-[#374151]"><strong>Keluhan:</strong> {{ $r->keluhan }}</p>
+                        <p class="text-[#374151]"><strong>Diagnosa:</strong> {{ $r->diagnosa }}</p>
+                        <p class="text-[#374151]"><strong>Tindakan Medis:</strong> {{ $r->tindakan_medis }}</p>
+                        @if ($r->catatan_obat)
+                            <p class="text-[#374151]"><strong>Catatan Obat:</strong> {{ $r->catatan_obat }}</p>
+                        @endif
                     </div>
-                    <p><strong>Keluhan:</strong> {{ $r->keluhan }}</p>
-                    <p><strong>Diagnosa:</strong> {{ $r->diagnosa }}</p>
-                    <p><strong>Tindakan Medis:</strong> {{ $r->tindakan_medis }}</p>
-                    @if ($r->catatan_obat)
-                        <p><strong>Catatan Obat:</strong> {{ $r->catatan_obat }}</p>
-                    @endif
-                </div>
-            @empty
-                <div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 text-sm">
-                    Belum ada riwayat rekam medis untuk hewan ini.
-                </div>
-            @endforelse
-        </div>
-    </main>
+                @empty
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-8 text-center text-[#6B7280] text-sm">
+                        Belum ada riwayat rekam medis untuk hewan ini.
+                    </div>
+                @endforelse
+            </div>
+        </main>
     </div>
 </body>
 </html>

@@ -6,43 +6,43 @@
     <title>Laporan Klinik — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
+<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
         @include('admin.partials.navbar', ['pageTitle' => 'Laporan Kunjungan & Pendapatan'])
 
         <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
-        <div>
-            <h2 class="font-display text-2xl font-bold text-slate-900">Laporan Kunjungan & Pendapatan</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
-        </div>
-
-        <form id="form-laporan" method="GET" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-4 items-end">
             <div>
-                <label for="tanggal_awal" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Awal</label>
-                <input id="tanggal_awal" type="date" name="tanggal_awal" value="{{ $tanggalAwal }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <h2 class="font-display text-xl font-bold text-[#111827]">Laporan Kunjungan & Pendapatan</h2>
+                <p class="text-sm text-[#6B7280] mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
             </div>
-            <div>
-                <label for="tanggal_akhir" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Akhir</label>
-                <input id="tanggal_akhir" type="date" name="tanggal_akhir" value="{{ $tanggalAkhir }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
-                Terapkan Filter
-            </button>
-        </form>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white border border-slate-200 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-500">Total Kunjungan</div>
-                <div id="lap-kunjungan" class="font-display text-3xl font-bold text-blue-700 mt-1 tabular-nums">{{ $totalKunjungan }}</div>
+            <form id="form-laporan" method="GET" class="bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-wrap gap-4 items-end">
+                <div>
+                    <label for="tanggal_awal" class="block text-xs font-medium text-[#4B5563] mb-1">Tanggal Awal</label>
+                    <input id="tanggal_awal" type="date" name="tanggal_awal" value="{{ $tanggalAwal }}" class="rounded-lg border border-[#D1D5DB] px-3 py-1.5 text-sm">
+                </div>
+                <div>
+                    <label for="tanggal_akhir" class="block text-xs font-medium text-[#4B5563] mb-1">Tanggal Akhir</label>
+                    <input id="tanggal_akhir" type="date" name="tanggal_akhir" value="{{ $tanggalAkhir }}" class="rounded-lg border border-[#D1D5DB] px-3 py-1.5 text-sm">
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium">
+                    Terapkan Filter
+                </button>
+            </form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                    <div class="text-xs font-medium text-[#6B7280]">Total Kunjungan</div>
+                    <div id="lap-kunjungan" class="font-display text-3xl font-bold text-[#111827] mt-1.5 tabular-nums">{{ $totalKunjungan }}</div>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                    <div class="text-xs font-medium text-[#6B7280]">Total Pendapatan Lunas</div>
+                    <div id="lap-pendapatan" class="font-display text-3xl font-bold text-[#111827] mt-1.5 tabular-nums">Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}</div>
+                </div>
             </div>
-            <div class="bg-white border border-slate-200 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-500">Total Pendapatan Lunas</div>
-                <div id="lap-pendapatan" class="font-display text-3xl font-bold text-blue-700 mt-1 tabular-nums">Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}</div>
-            </div>
-        </div>
-    </main>
+        </main>
     </div>
 
     <script>

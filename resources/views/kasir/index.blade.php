@@ -6,31 +6,31 @@
     <title>Portal Kasir — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
-    <aside class="w-68 shrink-0 bg-[#0F172A] text-slate-200 flex flex-col justify-between min-h-screen">
+<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+    <aside class="w-64 shrink-0 bg-white border-r border-[#E5E7EB] flex flex-col justify-between min-h-screen">
         <div>
-            <div class="p-5 border-b border-slate-800">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="p-5 border-b border-[#E5E7EB]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#18181B] text-white flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"/>
                         </svg>
                     </div>
                     <div>
-                        <h1 class="font-display text-base font-bold text-white leading-tight">Sahabat Sejati</h1>
-                        <p class="text-xs text-slate-400">Portal Kasir Klinik</p>
+                        <h1 class="font-display text-sm font-bold text-[#111827] leading-tight">Sahabat Sejati</h1>
+                        <p class="text-[11px] text-[#6B7280]">Portal Kasir Klinik</p>
                     </div>
                 </div>
-                <div class="mt-4 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
-                    <div class="text-sm font-semibold text-white truncate">{{ $kasir->getNama() }}</div>
-                    <div class="text-xs text-slate-400 mt-0.5">{{ $kasir->loket }}</div>
+                <div class="mt-4 p-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB]">
+                    <div class="text-xs font-semibold text-[#111827] truncate">{{ $kasir->getNama() }}</div>
+                    <div class="text-[11px] text-[#6B7280] mt-0.5">{{ $kasir->loket }}</div>
                 </div>
             </div>
 
-            <nav class="p-4 space-y-1 text-sm">
+            <nav class="p-3 space-y-1 text-sm">
                 <a href="{{ route('kasir.pembayaran.index') }}"
-                   class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-blue-600 text-white font-semibold shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#F3F4F6] text-[#111827] font-semibold">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185Z"/>
                     </svg>
                     <span>Tagihan & Pembayaran</span>
@@ -38,136 +38,131 @@
             </nav>
         </div>
 
-        <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-            <div class="font-medium text-slate-200">Klinik Hewan Sahabat Sejati</div>
-            <div class="mt-0.5">Portal Kasir</div>
+        <div class="p-4 border-t border-[#E5E7EB] text-xs text-[#9CA3AF]">
+            Klinik Hewan Sahabat Sejati
         </div>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0">
-                <h2 class="font-display text-lg font-bold text-slate-900 truncate">Tagihan & Pembayaran</h2>
-                <span class="hidden sm:inline-block text-xs text-slate-400">|</span>
-                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">{{ today()->translatedFormat('d F Y') }}</span>
+        <header class="sticky top-0 z-20 bg-white border-b border-[#E5E7EB] px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-sm min-w-0">
+                <span class="text-[#6B7280] hidden sm:inline">Portal Kasir</span>
+                <span class="text-[#D1D5DB] hidden sm:inline">/</span>
+                <h2 class="font-display text-sm font-semibold text-[#111827] truncate">Tagihan & Pembayaran</h2>
             </div>
-            <div class="flex items-center gap-2.5">
-                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 text-xs font-medium text-slate-700">
-                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <div class="flex items-center gap-3">
+                <span class="hidden md:inline-block text-xs text-[#6B7280]">{{ today()->translatedFormat('d M Y') }}</span>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] text-xs font-medium text-[#111827]">
                     {{ $kasir->getNama() }} ({{ $kasir->loket }})
                 </span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition duration-150">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/>
-                        </svg>
-                        <span>Keluar</span>
+                    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-xs font-medium text-[#111827] transition">
+                        Keluar
                     </button>
                 </form>
             </div>
         </header>
 
         <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full space-y-6">
-
-        <div id="kasir-alert" class="{{ session('success') ? '' : 'hidden' }} mb-5 p-3.5 rounded-xl bg-green-50 text-green-800 text-sm border border-green-200">
-            {{ session('success') }}
-        </div>
-
-        @php
-            $belumLunas = $tagihans->where('status_bayar', '!=', 'lunas')->count();
-            $sudahLunas = $tagihans->where('status_bayar', 'lunas')->count();
-            $totalPemasukan = $tagihans->where('status_bayar', 'lunas')->sum('total_biaya');
-        @endphp
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white border border-slate-200 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-500">Menunggu Pembayaran</div>
-                <div class="font-display text-3xl font-bold text-amber-700 mt-1 tabular-nums">{{ $belumLunas }}</div>
+            <div id="kasir-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
+                {{ session('success') }}
             </div>
-            <div class="bg-white border border-slate-200 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-500">Transaksi Lunas</div>
-                <div class="font-display text-3xl font-bold text-green-700 mt-1 tabular-nums">{{ $sudahLunas }}</div>
-            </div>
-            <div class="bg-white border border-slate-200 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-500">Total Pemasukan Tercatat</div>
-                <div class="font-display text-2xl font-bold text-blue-700 mt-1 tabular-nums">Rp {{ number_format((float) $totalPemasukan, 0, ',', '.') }}</div>
-            </div>
-        </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
-                    <tr>
-                        <th class="px-4 py-3">Tanggal</th>
-                        <th class="px-4 py-3">Pasien & Pemilik</th>
-                        <th class="px-4 py-3">Dokter & Tindakan</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Proses Pembayaran</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                    @forelse ($tagihans as $t)
-                        <tr id="row-pemeriksaan-{{ $t->id_pemeriksaan }}" class="hover:bg-slate-50">
-                            <td class="px-4 py-3.5 tabular-nums whitespace-nowrap">{{ $t->tanggal_periksa }}</td>
-                            <td class="px-4 py-3.5">
-                                <div class="font-semibold text-slate-900">{{ $t->nama_hewan }}</div>
-                                <div class="text-xs text-slate-500">{{ $t->nama_pemilik }}</div>
-                            </td>
-                            <td class="px-4 py-3.5">
-                                <div class="font-medium text-slate-800">{{ $t->nama_dokter }}</div>
-                                <div class="text-xs text-slate-500">{{ $t->tindakan_medis }}</div>
-                            </td>
-                            <td class="px-4 py-3.5 status-cell">
-                                @if ($t->status_bayar === 'lunas')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 tabular-nums">
-                                        Lunas (Rp {{ number_format((float) $t->total_biaya, 0, ',', '.') }})
-                                    </span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                        Belum Lunas
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 action-cell">
-                                @if ($t->status_bayar === 'lunas' && $t->id_pembayaran)
-                                    <a href="{{ route('kasir.pembayaran.nota', $t->id_pembayaran) }}"
-                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
-                                        Cetak Nota PDF
-                                    </a>
-                                @else
-                                    <form method="POST" action="{{ route('kasir.pembayaran.proses', $t->id_pemeriksaan) }}"
-                                          class="kasir-pay-form flex flex-wrap gap-2 items-center" data-id="{{ $t->id_pemeriksaan }}">
-                                        @csrf
-                                        <input type="number" name="biaya_jasa" placeholder="Biaya Jasa" required min="0"
-                                               oninput="updatePreview(this)"
-                                               class="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums">
-                                        <input type="number" name="biaya_obat" placeholder="Biaya Obat" min="0" value="0"
-                                               oninput="updatePreview(this)"
-                                               class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums">
-                                        <select name="metode_bayar" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                            <option value="Tunai">Tunai</option>
-                                            <option value="QRIS">QRIS</option>
-                                            <option value="Transfer">Transfer</option>
-                                            <option value="Debit">Debit</option>
-                                        </select>
-                                        <span class="preview-total text-xs font-semibold text-blue-700 tabular-nums">Rp 0</span>
-                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">
-                                            Bayar
-                                        </button>
-                                    </form>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
+            @php
+                $belumLunas = $tagihans->where('status_bayar', '!=', 'lunas')->count();
+                $sudahLunas = $tagihans->where('status_bayar', 'lunas')->count();
+                $totalPemasukan = $tagihans->where('status_bayar', 'lunas')->sum('total_biaya');
+            @endphp
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                    <div class="text-xs font-medium text-[#6B7280]">Menunggu Pembayaran</div>
+                    <div class="font-display text-3xl font-bold text-[#111827] mt-1.5 tabular-nums">{{ $belumLunas }}</div>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                    <div class="text-xs font-medium text-[#6B7280]">Transaksi Lunas</div>
+                    <div class="font-display text-3xl font-bold text-[#111827] mt-1.5 tabular-nums">{{ $sudahLunas }}</div>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                    <div class="text-xs font-medium text-[#6B7280]">Total Pemasukan Tercatat</div>
+                    <div class="font-display text-2xl font-bold text-[#111827] mt-1.5 tabular-nums">Rp {{ number_format((float) $totalPemasukan, 0, ',', '.') }}</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#F9FAFB] text-[#6B7280] border-b border-[#E5E7EB] text-xs uppercase">
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada tagihan pemeriksaan.</td>
+                            <th class="px-4 py-3 font-medium">Tanggal</th>
+                            <th class="px-4 py-3 font-medium">Pasien & Pemilik</th>
+                            <th class="px-4 py-3 font-medium">Dokter & Tindakan</th>
+                            <th class="px-4 py-3 font-medium">Status</th>
+                            <th class="px-4 py-3 font-medium">Proses Pembayaran</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </main>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5E7EB]">
+                        @forelse ($tagihans as $t)
+                            <tr id="row-pemeriksaan-{{ $t->id_pemeriksaan }}" class="hover:bg-[#F9FAFB]">
+                                <td class="px-4 py-3.5 tabular-nums whitespace-nowrap text-[#6B7280]">{{ $t->tanggal_periksa }}</td>
+                                <td class="px-4 py-3.5">
+                                    <div class="font-medium text-[#111827]">{{ $t->nama_hewan }}</div>
+                                    <div class="text-xs text-[#6B7280]">{{ $t->nama_pemilik }}</div>
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    <div class="font-medium text-[#111827]">{{ $t->nama_dokter }}</div>
+                                    <div class="text-xs text-[#6B7280]">{{ $t->tindakan_medis }}</div>
+                                </td>
+                                <td class="px-4 py-3.5 status-cell">
+                                    @if ($t->status_bayar === 'lunas')
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums whitespace-nowrap">
+                                            Lunas (Rp {{ number_format((float) $t->total_biaya, 0, ',', '.') }})
+                                        </span>
+                                    @else
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                            Belum Lunas
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3.5 action-cell">
+                                    @if ($t->status_bayar === 'lunas' && $t->id_pembayaran)
+                                        <a href="{{ route('kasir.pembayaran.nota', $t->id_pembayaran) }}"
+                                           class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-[#111827] hover:bg-[#F9FAFB] text-xs font-medium whitespace-nowrap">
+                                            Cetak Nota PDF
+                                        </a>
+                                    @else
+                                        <form method="POST" action="{{ route('kasir.pembayaran.proses', $t->id_pemeriksaan) }}"
+                                              class="kasir-pay-form flex flex-wrap gap-2 items-center" data-id="{{ $t->id_pemeriksaan }}">
+                                            @csrf
+                                            <input type="number" name="biaya_jasa" placeholder="Biaya Jasa" required min="0"
+                                                   oninput="updatePreview(this)"
+                                                   class="w-28 rounded-lg border border-[#D1D5DB] px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#18181B]">
+                                            <input type="number" name="biaya_obat" placeholder="Biaya Obat" min="0" value="0"
+                                                   oninput="updatePreview(this)"
+                                                   class="w-24 rounded-lg border border-[#D1D5DB] px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#18181B]">
+                                            <select name="metode_bayar" class="rounded-lg border border-[#D1D5DB] px-2.5 py-1.5 text-xs bg-white">
+                                                <option value="Tunai">Tunai</option>
+                                                <option value="QRIS">QRIS</option>
+                                                <option value="Transfer">Transfer</option>
+                                                <option value="Debit">Debit</option>
+                                            </select>
+                                            <span class="preview-total text-xs font-semibold text-[#111827] tabular-nums">Rp 0</span>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium whitespace-nowrap">
+                                                Bayar
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-[#6B7280]">Belum ada tagihan pemeriksaan.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </div>
 
     <script>
@@ -209,12 +204,12 @@
                 const data = await res.json();
                 const row = document.getElementById(`row-pemeriksaan-${id}`);
                 row.querySelector('.status-cell').innerHTML = `
-                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 tabular-nums">
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums whitespace-nowrap">
                         Lunas (Rp ${Number(data.total_biaya).toLocaleString('id-ID')})
                     </span>
                 `;
                 row.querySelector('.action-cell').innerHTML = `
-                    <a href="${data.nota_url}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
+                    <a href="${data.nota_url}" class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-[#111827] hover:bg-[#F9FAFB] text-xs font-medium whitespace-nowrap">
                         Cetak Nota PDF
                     </a>
                 `;

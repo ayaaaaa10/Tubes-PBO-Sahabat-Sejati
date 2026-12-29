@@ -16,7 +16,7 @@
     };
 </script>
 <style>
-    body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; background-color: #F4F7FB; }
+    body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; background-color: #F9FAFB; color: #111827; }
     h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     @media (prefers-reduced-motion: reduce) {

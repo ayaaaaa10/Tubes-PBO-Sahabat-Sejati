@@ -49,19 +49,20 @@ Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi web internal klinik hew
 
 ---
 
-## 🎨 Panduan Pewarnaan & UI (Tailwind CSS)
+## 🎨 Panduan Pewarnaan & UI (Full Light Mode · Linear / Shadcn UI)
 
 | Token | Nama | Hex | Class Tailwind | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRIMARY` | Clinical Blue | `#1D4ED8` | `bg-blue-700 text-white` | Banner sambutan, menu aktif, tombol utama (*Simpan*, *Periksa*, *Bayar*) |
-| `PRIMARY_DARK` | Deep Cobalt | `#1E40AF` | `hover:bg-blue-800` | Hover tombol utama |
-| `PRIMARY_LIGHT` | Soft Ice Blue | `#EFF6FF` | `bg-blue-50 text-blue-700` | Highlight menu aktif, aksen kartu |
-| `SECONDARY` | Warm Amber | `#D97706` | `bg-amber-600 hover:bg-amber-700` | Tombol aksi sekunder (*Edit*, *Cetak Nota PDF*) |
-| `BG_APP` | Cool Ice Canvas | `#F4F7FB` | `bg-[#F4F7FB]` | Background utama halaman dashboard |
-| `BG_CARD` | Pure White | `#FFFFFF` | `bg-white` | Sidebar, Navbar, kartu, form input, container tabel |
-| `BORDER` | Slate Border | `#E2E8F0` | `border-slate-200` | Garis tepi kartu, navbar, sidebar, dan tabel |
-| `TEXT_PRIMARY` | Deep Navy Slate | `#0F172A` | `text-slate-900` | Judul halaman, isi tabel, teks utama |
-| `TEXT_MUTED` | Cool Gray | `#64748B` | `text-slate-500` | Sub-judul, label sekunder |
+| `PRIMARY` | Charcoal Zinc | `#18181B` | `bg-[#18181B] text-white` | Tombol aksi utama (*Masuk*, *Simpan*, *Periksa*, *Bayar*) |
+| `PRIMARY_HOVER` | Zinc 800 | `#27272A` | `hover:bg-[#27272A]` | Hover tombol utama |
+| `ACTIVE_MENU` | Soft Gray | `#F3F4F6` | `bg-[#F3F4F6] text-[#111827]` | Menu sidebar aktif (`rounded-lg`, tanpa blok warna mencolok) |
+| `BG_APP` | Alabaster Canvas | `#F9FAFB` | `bg-[#F9FAFB]` | Background area konten utama, header tabel, kartu profil |
+| `BG_CARD` | Pure White | `#FFFFFF` | `bg-white` | Sidebar, Top Navbar, kartu, form input, kontainer tabel |
+| `BORDER` | Crisp Border | `#E5E7EB` | `border-[#E5E7EB]` | Garis tepi `1px` kartu, sidebar, navbar, dan tabel |
+| `BORDER_INPUT` | Input / Outline | `#D1D5DB` | `border-[#D1D5DB]` | Border input dan tombol sekunder (*Rekam Medis*, *Keluar*) |
+| `TEXT_PRIMARY` | Ink Black | `#111827` | `text-[#111827]` | Judul halaman, menu aktif, teks utama |
+| `TEXT_MUTED` | Slate Gray | `#6B7280` | `text-[#6B7280]` | Menu tidak aktif, label, header tabel uppercase |
+| `TEXT_SUBTLE` | Muted Gray | `#9CA3AF` | `text-[#9CA3AF]` | Footer sidebar dan teks keterangan ringan |
 
 ### Warna Badge Status
 - `menunggu` / `belum_lunas`: `bg-amber-100 text-amber-800` (`#FEF3C7` / `#B45309`)

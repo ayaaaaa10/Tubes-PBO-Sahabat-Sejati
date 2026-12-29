@@ -6,68 +6,68 @@
     <title>Permintaan Perubahan Jadwal Dokter — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
+<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
         @include('admin.partials.navbar', ['pageTitle' => 'Permintaan Jadwal Dokter'])
 
         <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
-        <div>
-            <h2 class="font-display text-2xl font-bold text-slate-900">Permintaan Perubahan Jadwal Dokter</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Setujui atau tolak usulan perubahan jadwal praktik dokter.</p>
-        </div>
+            <div>
+                <h2 class="font-display text-xl font-bold text-[#111827]">Permintaan Perubahan Jadwal Dokter</h2>
+                <p class="text-sm text-[#6B7280] mt-0.5">Setujui atau tolak usulan perubahan jadwal praktik dokter.</p>
+            </div>
 
-        <div id="admin-jadwal-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-xl bg-green-50 text-green-800 text-sm border border-green-200">
-            {{ session('success') }}
-        </div>
+            <div id="admin-jadwal-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
+                {{ session('success') }}
+            </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
-                    <tr>
-                        <th class="px-4 py-3">Dokter</th>
-                        <th class="px-4 py-3">Jadwal Lama</th>
-                        <th class="px-4 py-3">Usulan Jadwal Baru</th>
-                        <th class="px-4 py-3">Alasan</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                    @forelse ($permintaans as $p)
-                        <tr id="req-row-{{ $p->id_permintaan }}">
-                            <td class="px-4 py-3.5 font-semibold text-slate-900">{{ $p->dokter->nama_dokter ?? '-' }}</td>
-                            <td class="px-4 py-3.5">{{ $p->jadwal_lama }}</td>
-                            <td class="px-4 py-3.5 font-medium">{{ $p->jadwal_baru }}</td>
-                            <td class="px-4 py-3.5 text-slate-500">{{ $p->alasan ?? '-' }}</td>
-                            <td class="px-4 py-3.5 req-status">
-                                @if ($p->status === 'menunggu')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu</span>
-                                @elseif ($p->status === 'disetujui')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Disetujui</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Ditolak</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 text-right space-x-2 req-actions">
-                                @if ($p->status === 'menunggu')
-                                    <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.setujui', $p) }}')"
-                                        class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Setujui</button>
-                                    <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.tolak', $p) }}')"
-                                        class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
+            <div class="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#F9FAFB] text-[#6B7280] border-b border-[#E5E7EB] text-xs uppercase">
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada permintaan perubahan jadwal.</td>
+                            <th class="px-4 py-3 font-medium">Dokter</th>
+                            <th class="px-4 py-3 font-medium">Jadwal Lama</th>
+                            <th class="px-4 py-3 font-medium">Usulan Jadwal Baru</th>
+                            <th class="px-4 py-3 font-medium">Alasan</th>
+                            <th class="px-4 py-3 font-medium">Status</th>
+                            <th class="px-4 py-3 font-medium text-right">Aksi</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </main>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5E7EB]">
+                        @forelse ($permintaans as $p)
+                            <tr id="req-row-{{ $p->id_permintaan }}" class="hover:bg-[#F9FAFB]">
+                                <td class="px-4 py-3.5 font-medium text-[#111827]">{{ $p->dokter->nama_dokter ?? '-' }}</td>
+                                <td class="px-4 py-3.5 text-[#4B5563]">{{ $p->jadwal_lama }}</td>
+                                <td class="px-4 py-3.5 font-medium text-[#111827]">{{ $p->jadwal_baru }}</td>
+                                <td class="px-4 py-3.5 text-[#6B7280]">{{ $p->alasan ?? '-' }}</td>
+                                <td class="px-4 py-3.5 req-status">
+                                    @if ($p->status === 'menunggu')
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                                    @elseif ($p->status === 'disetujui')
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>
+                                    @else
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3.5 text-right space-x-2 req-actions whitespace-nowrap">
+                                    @if ($p->status === 'menunggu')
+                                        <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.setujui', $p) }}')"
+                                            class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium whitespace-nowrap">Setujui</button>
+                                        <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.tolak', $p) }}')"
+                                            class="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-[#111827] hover:bg-[#F9FAFB] text-xs font-medium whitespace-nowrap">Tolak</button>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-[#6B7280]">Belum ada permintaan perubahan jadwal.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </div>
 
     <script>
@@ -83,8 +83,8 @@
             const data = await res.json();
             const row = document.getElementById(`req-row-${id}`);
             row.querySelector('.req-status').innerHTML = data.status === 'disetujui'
-                ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Disetujui</span>'
-                : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Ditolak</span>';
+                ? '<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>'
+                : '<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200">Ditolak</span>';
             row.querySelector('.req-actions').innerHTML = '';
 
             const alertBox = document.getElementById('admin-jadwal-alert');

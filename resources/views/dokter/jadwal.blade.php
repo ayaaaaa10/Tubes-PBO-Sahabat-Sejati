@@ -6,118 +6,118 @@
     <title>Jadwal Praktik Dokter — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
+<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
         @include('dokter.partials.navbar', ['pageTitle' => 'Jadwal Praktik Dokter'])
 
         <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
-        <div>
-            <h2 class="font-display text-2xl font-bold text-slate-900">Jadwal Praktik Dokter</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Lihat jadwal praktik seluruh dokter dan ajukan permintaan perubahan jadwal ke Admin.</p>
-        </div>
-
-        <div id="jadwal-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-xl bg-green-50 text-green-800 text-sm border border-green-200">
-            {{ session('success') }}
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                <h3 class="font-display text-lg font-bold text-blue-700">Ajukan Perubahan Jadwal ke Admin</h3>
-                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
-                    <div class="text-xs text-slate-500">Jadwal Anda Saat Ini</div>
-                    <div class="font-semibold mt-0.5 text-slate-900">{{ $dokter->jadwal_praktik }}</div>
-                </div>
-
-                <form id="form-jadwal" method="POST" action="{{ route('dokter.jadwal.update') }}" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-                    <div>
-                        <label for="jadwal_baru" class="block text-sm font-medium text-slate-700 mb-1">Usulan Jadwal Baru</label>
-                        <input id="jadwal_baru" type="text" name="jadwal_baru" value="{{ old('jadwal_baru') }}" required
-                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
-                               placeholder="Contoh: Senin - Sabtu, 09:00 - 17:00">
-                    </div>
-
-                    <div>
-                        <label for="alasan" class="block text-sm font-medium text-slate-700 mb-1">Alasan Perubahan (Opsional)</label>
-                        <textarea id="alasan" name="alasan" rows="2"
-                                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
-                                  placeholder="Jelaskan alasan pengajuan jadwal...">{{ old('alasan') }}</textarea>
-                    </div>
-
-                    <button type="submit" id="btn-jadwal-submit"
-                        class="px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition duration-150">
-                        Kirim Permintaan ke Admin
-                    </button>
-                </form>
+            <div>
+                <h2 class="font-display text-xl font-bold text-[#111827]">Jadwal Praktik Dokter</h2>
+                <p class="text-sm text-[#6B7280] mt-0.5">Lihat jadwal praktik seluruh dokter dan ajukan permintaan perubahan jadwal ke Admin.</p>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-xl p-6">
-                <h3 class="font-display text-lg font-bold text-slate-900 mb-4">Daftar Jadwal Praktik Semua Dokter</h3>
-                <div class="space-y-3">
-                    @foreach ($semuaDokter as $d)
-                        <div class="p-3.5 rounded-xl border {{ $d->id_dokter === $dokter->getId() ? 'border-blue-300 bg-blue-50/50' : 'border-slate-200 bg-slate-50' }}">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="font-semibold text-sm text-slate-900">
-                                    {{ $d->nama_dokter }}
-                                    @if ($d->id_dokter === $dokter->getId())
-                                        <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Anda</span>
-                                    @endif
-                                </div>
-                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium tabular-nums">
-                                    {{ $d->antrean_aktif }} antrean aktif
-                                </span>
-                            </div>
-                            <div class="text-xs text-slate-500 mt-0.5">{{ $d->spesialisasi }}</div>
-                            <div class="text-xs font-medium text-slate-700 mt-1.5">Jam Praktik: {{ $d->jadwal_praktik }}</div>
+            <div id="jadwal-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
+                {{ session('success') }}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-6 space-y-4">
+                    <h3 class="font-display text-base font-bold text-[#111827]">Ajukan Perubahan Jadwal ke Admin</h3>
+                    <div class="p-3.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-sm">
+                        <div class="text-xs text-[#6B7280]">Jadwal Anda Saat Ini</div>
+                        <div class="font-medium mt-0.5 text-[#111827]">{{ $dokter->jadwal_praktik }}</div>
+                    </div>
+
+                    <form id="form-jadwal" method="POST" action="{{ route('dokter.jadwal.update') }}" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <div>
+                            <label for="jadwal_baru" class="block text-xs font-medium text-[#374151] mb-1.5">Usulan Jadwal Baru</label>
+                            <input id="jadwal_baru" type="text" name="jadwal_baru" value="{{ old('jadwal_baru') }}" required
+                                   class="w-full rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
+                                   placeholder="Contoh: Senin - Sabtu, 09:00 - 17:00">
                         </div>
-                    @endforeach
+
+                        <div>
+                            <label for="alasan" class="block text-xs font-medium text-[#374151] mb-1.5">Alasan Perubahan (Opsional)</label>
+                            <textarea id="alasan" name="alasan" rows="2"
+                                      class="w-full rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
+                                      placeholder="Jelaskan alasan pengajuan jadwal...">{{ old('alasan') }}</textarea>
+                        </div>
+
+                        <button type="submit" id="btn-jadwal-submit"
+                            class="px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white font-medium text-sm transition duration-150">
+                            Kirim Permintaan ke Admin
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-6">
+                    <h3 class="font-display text-base font-bold text-[#111827] mb-4">Daftar Jadwal Praktik Semua Dokter</h3>
+                    <div class="space-y-3">
+                        @foreach ($semuaDokter as $d)
+                            <div class="p-3.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-medium text-sm text-[#111827]">
+                                        {{ $d->nama_dokter }}
+                                        @if ($d->id_dokter === $dokter->getId())
+                                            <span class="ml-1.5 text-[11px] px-2 py-0.5 rounded bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]">Anda</span>
+                                        @endif
+                                    </div>
+                                    <span class="text-xs text-[#4B5563] font-medium tabular-nums">
+                                        {{ $d->antrean_aktif }} antrean aktif
+                                    </span>
+                                </div>
+                                <div class="text-xs text-[#6B7280] mt-0.5">{{ $d->spesialisasi }}</div>
+                                <div class="text-xs font-medium text-[#374151] mt-1.5">Jam Praktik: {{ $d->jadwal_praktik }}</div>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 font-display font-bold text-base text-slate-900">
-                Riwayat Pengajuan Perubahan Jadwal Saya
-            </div>
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
-                    <tr>
-                        <th class="px-4 py-3">Tanggal Ajuan</th>
-                        <th class="px-4 py-3">Jadwal Lama</th>
-                        <th class="px-4 py-3">Usulan Jadwal Baru</th>
-                        <th class="px-4 py-3">Alasan</th>
-                        <th class="px-4 py-3">Status</th>
-                    </tr>
-                </thead>
-                <tbody id="permintaan-tbody" class="divide-y divide-slate-200">
-                    @forelse ($riwayatPermintaan as $req)
+            <div class="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-[#E5E7EB] font-display font-semibold text-sm text-[#111827]">
+                    Riwayat Pengajuan Perubahan Jadwal Saya
+                </div>
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#F9FAFB] text-[#6B7280] border-b border-[#E5E7EB] text-xs uppercase">
                         <tr>
-                            <td class="px-4 py-3 whitespace-nowrap tabular-nums">{{ $req->created_at?->format('d M Y H:i') }}</td>
-                            <td class="px-4 py-3">{{ $req->jadwal_lama }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $req->jadwal_baru }}</td>
-                            <td class="px-4 py-3 text-slate-500">{{ $req->alasan ?? '-' }}</td>
-                            <td class="px-4 py-3">
-                                @if ($req->status === 'menunggu')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu Admin</span>
-                                @elseif ($req->status === 'disetujui')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Disetujui</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Ditolak</span>
-                                @endif
-                            </td>
+                            <th class="px-4 py-3 font-medium">Tanggal Ajuan</th>
+                            <th class="px-4 py-3 font-medium">Jadwal Lama</th>
+                            <th class="px-4 py-3 font-medium">Usulan Jadwal Baru</th>
+                            <th class="px-4 py-3 font-medium">Alasan</th>
+                            <th class="px-4 py-3 font-medium">Status</th>
                         </tr>
-                    @empty
-                        <tr id="empty-permintaan-row">
-                            <td colspan="5" class="px-4 py-6 text-center text-slate-500">Belum ada pengajuan perubahan jadwal.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </main>
+                    </thead>
+                    <tbody id="permintaan-tbody" class="divide-y divide-[#E5E7EB]">
+                        @forelse ($riwayatPermintaan as $req)
+                            <tr>
+                                <td class="px-4 py-3 whitespace-nowrap tabular-nums text-[#6B7280]">{{ $req->created_at?->format('d M Y H:i') }}</td>
+                                <td class="px-4 py-3 text-[#4B5563]">{{ $req->jadwal_lama }}</td>
+                                <td class="px-4 py-3 font-medium text-[#111827]">{{ $req->jadwal_baru }}</td>
+                                <td class="px-4 py-3 text-[#6B7280]">{{ $req->alasan ?? '-' }}</td>
+                                <td class="px-4 py-3">
+                                    @if ($req->status === 'menunggu')
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">Menunggu Admin</span>
+                                    @elseif ($req->status === 'disetujui')
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>
+                                    @else
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr id="empty-permintaan-row">
+                                <td colspan="5" class="px-4 py-6 text-center text-[#6B7280]">Belum ada pengajuan perubahan jadwal.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </div>
 
     <script>
@@ -153,12 +153,12 @@
             const tbody = document.getElementById('permintaan-tbody');
             const p = data.permintaan;
             tbody.insertAdjacentHTML('afterbegin', `
-                <tr class="bg-teal-50/40">
-                    <td class="px-4 py-3 whitespace-nowrap tabular-nums">Baru saja</td>
-                    <td class="px-4 py-3">${esc(p.jadwal_lama)}</td>
-                    <td class="px-4 py-3 font-medium">${esc(p.jadwal_baru)}</td>
-                    <td class="px-4 py-3 text-slate-500">${esc(p.alasan || '-')}</td>
-                    <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu Admin</span></td>
+                <tr class="bg-[#F9FAFB]">
+                    <td class="px-4 py-3 whitespace-nowrap tabular-nums text-[#6B7280]">Baru saja</td>
+                    <td class="px-4 py-3 text-[#4B5563]">${esc(p.jadwal_lama)}</td>
+                    <td class="px-4 py-3 font-medium text-[#111827]">${esc(p.jadwal_baru)}</td>
+                    <td class="px-4 py-3 text-[#6B7280]">${esc(p.alasan || '-')}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">Menunggu Admin</span></td>
                 </tr>
             `);
             this.reset();
