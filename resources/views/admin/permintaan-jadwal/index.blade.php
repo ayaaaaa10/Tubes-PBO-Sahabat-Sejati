@@ -2,22 +2,26 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Permintaan Perubahan Jadwal Dokter — Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 p-6">
-    <div class="max-w-5xl mx-auto">
-        <h1 class="text-2xl font-bold text-teal-700 mb-4">Permintaan Perubahan Jadwal Dokter</h1>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+    @include('admin.partials.sidebar')
 
-        @if (session('success'))
-            <div class="mb-4 p-3 rounded-lg bg-green-100 text-green-700 text-sm">
-                {{ session('success') }}
-            </div>
-        @endif
+    <main class="flex-1 p-6 lg:p-8 max-w-6xl space-y-6">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-slate-900">Permintaan Perubahan Jadwal Dokter</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Setujui atau tolak usulan perubahan jadwal praktik dokter.</p>
+        </div>
 
-        <div class="bg-white border border-slate-300 rounded-xl overflow-hidden">
+        <div id="admin-jadwal-alert" class="{{ session('success') ? '' : 'hidden' }} p-3.5 rounded-xl bg-green-50 text-green-800 text-sm border border-green-200">
+            {{ session('success') }}
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <table class="w-full text-sm text-left">
-                <thead class="bg-slate-100 border-b border-slate-300">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
                     <tr>
                         <th class="px-4 py-3">Dokter</th>
                         <th class="px-4 py-3">Jadwal Lama</th>
@@ -29,35 +33,60 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200">
                     @forelse ($permintaans as $p)
-                        <tr>
-                            <td class="px-4 py-3 font-semibold">{{ $p->dokter->nama_dokter ?? '-' }}</td>
-                            <td class="px-4 py-3">{{ $p->jadwal_lama }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $p->jadwal_baru }}</td>
-                            <td class="px-4 py-3 text-slate-500">{{ $p->alasan ?? '-' }}</td>
-                            <td class="px-4 py-3">{{ ucfirst($p->status) }}</td>
-                            <td class="px-4 py-3 text-right space-x-2">
+                        <tr id="req-row-{{ $p->id_permintaan }}">
+                            <td class="px-4 py-3.5 font-semibold text-slate-900">{{ $p->dokter->nama_dokter ?? '-' }}</td>
+                            <td class="px-4 py-3.5">{{ $p->jadwal_lama }}</td>
+                            <td class="px-4 py-3.5 font-medium">{{ $p->jadwal_baru }}</td>
+                            <td class="px-4 py-3.5 text-slate-500">{{ $p->alasan ?? '-' }}</td>
+                            <td class="px-4 py-3.5 req-status">
                                 @if ($p->status === 'menunggu')
-                                    <form method="POST" action="{{ route('admin.permintaan-jadwal.setujui', $p) }}" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="px-3 py-1 rounded bg-teal-700 text-white text-xs font-semibold">Setujui</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.permintaan-jadwal.tolak', $p) }}" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="px-3 py-1 rounded bg-red-600 text-white text-xs font-semibold">Tolak</button>
-                                    </form>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu</span>
+                                @elseif ($p->status === 'disetujui')
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Disetujui</span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Ditolak</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3.5 text-right space-x-2 req-actions">
+                                @if ($p->status === 'menunggu')
+                                    <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.setujui', $p) }}')"
+                                        class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">Setujui</button>
+                                    <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.tolak', $p) }}')"
+                                        class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-6 text-center text-slate-500">Belum ada permintaan perubahan jadwal.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada permintaan perubahan jadwal.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
+    </main>
+
+    <script>
+        async function handleDecision(id, url) {
+            const res = await fetch(url, {
+                method: 'PATCH',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const row = document.getElementById(`req-row-${id}`);
+            row.querySelector('.req-status').innerHTML = data.status === 'disetujui'
+                ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Disetujui</span>'
+                : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Ditolak</span>';
+            row.querySelector('.req-actions').innerHTML = '';
+
+            const alertBox = document.getElementById('admin-jadwal-alert');
+            alertBox.textContent = data.message;
+            alertBox.classList.remove('hidden');
+        }
+    </script>
 </body>
 </html>

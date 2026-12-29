@@ -4,36 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Riwayat Rekam Medis — Sahabat Sejati</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.head-assets')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('dokter.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8">
+    <main class="flex-1 p-6 lg:p-8 max-w-5xl">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-                <h2 class="text-2xl font-bold text-slate-800">Rekam Medis: {{ $hewan->nama_hewan }}</h2>
-                <p class="text-sm text-slate-500">
+                <h2 class="font-display text-2xl font-bold text-slate-900">Rekam Medis: {{ $hewan->nama_hewan }}</h2>
+                <p class="text-sm text-slate-500 mt-0.5">
                     {{ $hewan->jenis_hewan }} ({{ $hewan->ras }}) · {{ $hewan->jenis_kelamin }} · {{ $hewan->umur }} thn · {{ $hewan->berat_badan }} kg
                 </p>
             </div>
-            <a href="{{ route('dokter.antrean.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-100">
+            <a href="{{ route('dokter.antrean.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100">
                 Kembali ke Antrean
             </a>
         </div>
 
-        <div class="bg-white border border-slate-300 rounded-xl p-5 mb-6 text-sm flex flex-wrap gap-6">
-            <div><span class="text-slate-500">Pemilik:</span> <strong>{{ $hewan->nama_pemilik }}</strong></div>
-            <div><span class="text-slate-500">No. HP:</span> <strong>{{ $hewan->no_hp }}</strong></div>
-            <div><span class="text-slate-500">Alamat:</span> <strong>{{ $hewan->alamat }}</strong></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6 text-sm flex flex-wrap gap-6">
+            <div><span class="text-slate-500">Pemilik:</span> <strong class="text-slate-900">{{ $hewan->nama_pemilik }}</strong></div>
+            <div><span class="text-slate-500">No. HP:</span> <strong class="text-slate-900 tabular-nums">{{ $hewan->no_hp }}</strong></div>
+            <div><span class="text-slate-500">Alamat:</span> <strong class="text-slate-900">{{ $hewan->alamat }}</strong></div>
         </div>
 
         <div class="space-y-4">
             @forelse ($riwayat as $r)
-                <div class="bg-white border border-slate-300 rounded-xl p-5 text-sm space-y-2">
-                    <div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-2">
-                        <span class="font-bold text-teal-700">{{ $r->tanggal_periksa }}</span>
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-medium">
+                <div class="bg-white border border-slate-200 rounded-xl p-5 text-sm space-y-2">
+                    <div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-2.5">
+                        <span class="font-display font-bold text-teal-700">{{ $r->tanggal_periksa }}</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-medium">
                             {{ $r->nama_dokter }} ({{ $r->spesialisasi }})
                         </span>
                     </div>
@@ -45,7 +45,7 @@
                     @endif
                 </div>
             @empty
-                <div class="bg-white border border-slate-300 rounded-xl p-8 text-center text-slate-500 text-sm">
+                <div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 text-sm">
                     Belum ada riwayat rekam medis untuk hewan ini.
                 </div>
             @endforelse

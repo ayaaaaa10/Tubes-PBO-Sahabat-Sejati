@@ -3,127 +3,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antrean Dokter — Sahabat Sejati</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Dashboard Dokter — Sahabat Sejati</title>
+    @include('partials.head-assets')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('dokter.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <main class="flex-1 p-6 lg:p-8 max-w-7xl">
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-                <h2 class="text-2xl font-bold text-slate-800">Daftar Antrean Pasien</h2>
-                <p class="text-sm text-slate-500">Antrean khusus {{ $dokter->getNama() }} — {{ today()->format('d M Y') }}</p>
+                <h2 class="font-display text-2xl font-bold text-slate-900">Selamat Bertugas, {{ $dokter->getNama() }}</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Ringkasan antrean pasien dan jadwal klinik hari ini, {{ today()->translatedFormat('d F Y') }}</p>
             </div>
-        </div>
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                    Sinkronisasi AJAX Aktif
+                </span>
+                <button type="button" onclick="fetchAntrean()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition duration-150">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    Segarkan
+                </button>
+            </div>
+        </header>
 
         @if (session('success'))
-            <div class="mb-5 p-3.5 rounded-lg bg-green-100 text-green-700 text-sm border border-green-200">
-                {{ session('success') }}
+            <div class="mb-5 p-3.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0 text-green-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                </svg>
+                <span>{{ session('success') }}</span>
             </div>
         @endif
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white border border-slate-300 rounded-xl p-4">
-                <div class="text-xs font-medium text-slate-500 uppercase">Menunggu Diperiksa</div>
-                <div class="text-2xl font-bold text-amber-700 mt-1">{{ $summary['menunggu'] }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-medium text-slate-500">Menunggu Diperiksa</div>
+                    <div id="stat-menunggu" class="font-display text-3xl font-bold text-amber-700 mt-1 tabular-nums">{{ $summary['menunggu'] }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                    </svg>
+                </div>
             </div>
-            <div class="bg-white border border-slate-300 rounded-xl p-4">
-                <div class="text-xs font-medium text-slate-500 uppercase">Sedang Diperiksa</div>
-                <div class="text-2xl font-bold text-blue-700 mt-1">{{ $summary['diperiksa'] }}</div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-medium text-slate-500">Sedang Diperiksa</div>
+                    <div id="stat-diperiksa" class="font-display text-3xl font-bold text-blue-700 mt-1 tabular-nums">{{ $summary['diperiksa'] }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3"/>
+                    </svg>
+                </div>
             </div>
-            <div class="bg-white border border-slate-300 rounded-xl p-4">
-                <div class="text-xs font-medium text-slate-500 uppercase">Selesai Hari Ini</div>
-                <div class="text-2xl font-bold text-green-700 mt-1">{{ $summary['selesai'] }}</div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-medium text-slate-500">Selesai Hari Ini</div>
+                    <div id="stat-selesai" class="font-display text-3xl font-bold text-green-700 mt-1 tabular-nums">{{ $summary['selesai'] }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                    </svg>
+                </div>
             </div>
         </div>
 
-        <form method="GET" action="{{ route('dokter.antrean.index') }}"
-              class="bg-white border border-slate-300 rounded-xl p-4 mb-5 flex flex-wrap gap-3 items-center justify-between">
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('dokter.antrean.index') }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !$statusFilter ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                    Semua
-                </a>
-                <a href="{{ route('dokter.antrean.index', ['status' => 'menunggu', 'q' => $search]) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $statusFilter === 'menunggu' ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-800' }}">
-                    Menunggu
-                </a>
-                <a href="{{ route('dokter.antrean.index', ['status' => 'diperiksa', 'q' => $search]) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $statusFilter === 'diperiksa' ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-700' }}">
-                    Diperiksa
-                </a>
-                <a href="{{ route('dokter.antrean.index', ['status' => 'selesai', 'q' => $search]) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $statusFilter === 'selesai' ? 'bg-green-700 text-white' : 'bg-green-100 text-green-700' }}">
-                    Selesai
-                </a>
-            </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <section class="lg:col-span-8 space-y-4">
+                <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
+                    <div class="flex flex-wrap gap-1.5" id="status-tabs">
+                        <button type="button" data-status="" onclick="setStatusFilter('')"
+                            class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ !$statusFilter ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                            Semua
+                        </button>
+                        <button type="button" data-status="menunggu" onclick="setStatusFilter('menunggu')"
+                            class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $statusFilter === 'menunggu' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
+                            Menunggu
+                        </button>
+                        <button type="button" data-status="diperiksa" onclick="setStatusFilter('diperiksa')"
+                            class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $statusFilter === 'diperiksa' ? 'bg-blue-700 text-white' : 'bg-blue-50 text-blue-700 hover:bg-blue-100' }}">
+                            Diperiksa
+                        </button>
+                        <button type="button" data-status="selesai" onclick="setStatusFilter('selesai')"
+                            class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $statusFilter === 'selesai' ? 'bg-green-700 text-white' : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
+                            Selesai
+                        </button>
+                    </div>
 
-            <div class="flex gap-2">
-                @if ($statusFilter)
-                    <input type="hidden" name="status" value="{{ $statusFilter }}">
-                @endif
-                <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama hewan / pemilik..."
-                       class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
-                <button type="submit" class="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
-                    Cari
-                </button>
-            </div>
-        </form>
+                    <div class="relative flex-1 sm:flex-initial min-w-[220px]">
+                        <input id="search-antrean" type="text" value="{{ $search }}"
+                            placeholder="Cari hewan atau pemilik..."
+                            class="w-full rounded-lg border border-slate-300 pl-3 pr-8 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+                        </svg>
+                    </div>
+                </div>
 
-        <div class="bg-white border border-slate-300 rounded-xl overflow-hidden">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-100 text-slate-700 border-b border-slate-300">
-                    <tr>
-                        <th class="px-4 py-3">No.</th>
-                        <th class="px-4 py-3">Pasien Hewan</th>
-                        <th class="px-4 py-3">Pemilik</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                    @forelse ($antreans as $item)
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-bold text-teal-700">#{{ $item->nomor_antrean }}</td>
-                            <td class="px-4 py-3">
-                                <div class="font-semibold">{{ $item->nama_hewan }}</div>
-                                <div class="text-xs text-slate-500">{{ $item->jenis_hewan }} · {{ $item->ras }} · {{ $item->umur }} thn ({{ $item->berat_badan }} kg)</div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <div>{{ $item->nama_pemilik }}</div>
-                                <div class="text-xs text-slate-500">{{ $item->no_hp_pemilik }}</div>
-                            </td>
-                            <td class="px-4 py-3">
-                                @if ($item->status === 'menunggu')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu</span>
-                                @elseif ($item->status === 'diperiksa')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">Diperiksa</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Selesai</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                                <a href="{{ route('dokter.riwayat.hewan', $item->id_hewan) }}"
-                                   class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-100">
-                                    Riwayat Medis
-                                </a>
-                                @if ($item->status !== 'selesai')
-                                    <a href="{{ route('dokter.pemeriksaan.create', $item->id_antrean) }}"
-                                       class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
-                                        {{ $item->status === 'diperiksa' ? 'Lanjutkan Periksa' : 'Periksa' }}
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">Tidak ada antrean yang sesuai filter.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">No.</th>
+                                <th class="px-4 py-3">Pasien Hewan</th>
+                                <th class="px-4 py-3">Pemilik</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="antrean-tbody" class="divide-y divide-slate-200">
+                            @forelse ($antreans as $item)
+                                <tr class="hover:bg-slate-50 transition duration-100">
+                                    <td class="px-4 py-3.5 font-display font-bold text-teal-700 tabular-nums">#{{ $item->nomor_antrean }}</td>
+                                    <td class="px-4 py-3.5">
+                                        <div class="font-semibold text-slate-900">{{ $item->nama_hewan }}</div>
+                                        <div class="text-xs text-slate-500">{{ $item->jenis_hewan }} · {{ $item->ras }} · {{ $item->umur }} thn ({{ $item->berat_badan }} kg)</div>
+                                    </td>
+                                    <td class="px-4 py-3.5">
+                                        <div class="text-slate-800">{{ $item->nama_pemilik }}</div>
+                                        <div class="text-xs text-slate-500 tabular-nums">{{ $item->no_hp_pemilik }}</div>
+                                    </td>
+                                    <td class="px-4 py-3.5">
+                                        @if ($item->status === 'menunggu')
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu</span>
+                                        @elseif ($item->status === 'diperiksa')
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">Diperiksa</span>
+                                        @else
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Selesai</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                        <a href="{{ route('dokter.riwayat.hewan', $item->id_hewan) }}"
+                                           class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                            Riwayat
+                                        </a>
+                                        @if ($item->status !== 'selesai')
+                                            <a href="{{ route('dokter.pemeriksaan.create', $item->id_antrean) }}"
+                                               class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+                                                {{ $item->status === 'diperiksa' ? 'Lanjutkan' : 'Periksa' }}
+                                            </a>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-4 py-8 text-center text-slate-500">Tidak ada antrean yang sesuai filter.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="lg:col-span-4 space-y-4">
+                <div class="bg-white border border-slate-200 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-bold text-base text-slate-900">Dokter Bertugas Hari Ini</h3>
+                        <a href="{{ route('dokter.jadwal.index') }}" class="text-xs font-semibold text-teal-700 hover:underline">Lihat Jadwal</a>
+                    </div>
+                    <div class="space-y-3">
+                        @foreach ($rekanDokter as $rekan)
+                            <div class="p-3 rounded-xl border {{ $rekan->id_dokter === $dokter->getId() ? 'border-teal-200 bg-teal-50/50' : 'border-slate-200 bg-slate-50' }}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-semibold text-sm text-slate-900 truncate">{{ $rekan->nama_dokter }}</div>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 tabular-nums shrink-0">
+                                        {{ $rekan->antrean_aktif }} aktif
+                                    </span>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-0.5">{{ $rekan->spesialisasi }}</div>
+                                <div class="text-[11px] text-slate-600 mt-1.5">{{ $rekan->jadwal_praktik }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </aside>
         </div>
     </main>
+
+    <script>
+        let currentStatus = @json($statusFilter ?? '');
+        let searchTimer = null;
+
+        function setStatusFilter(status) {
+            currentStatus = status;
+            document.querySelectorAll('.status-tab').forEach(btn => {
+                const active = btn.dataset.status === status;
+                btn.className = 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (
+                    active
+                        ? (status === 'menunggu' ? 'bg-amber-600 text-white' : status === 'diperiksa' ? 'bg-blue-700 text-white' : status === 'selesai' ? 'bg-green-700 text-white' : 'bg-teal-700 text-white')
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                );
+            });
+            fetchAntrean();
+        }
+
+        document.getElementById('search-antrean').addEventListener('input', function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(fetchAntrean, 250);
+        });
+
+        async function fetchAntrean() {
+            const q = document.getElementById('search-antrean').value.trim();
+            const params = new URLSearchParams();
+            if (currentStatus) params.set('status', currentStatus);
+            if (q) params.set('q', q);
+
+            const res = await fetch(`{{ route('dokter.antrean.index') }}?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            document.getElementById('stat-menunggu').textContent = data.summary.menunggu;
+            document.getElementById('stat-diperiksa').textContent = data.summary.diperiksa;
+            document.getElementById('stat-selesai').textContent = data.summary.selesai;
+
+            const badge = document.getElementById('sidebar-waiting-badge');
+            if (badge) badge.textContent = data.summary.menunggu;
+
+            const tbody = document.getElementById('antrean-tbody');
+            if (!data.antreans.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Tidak ada antrean yang sesuai filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.antreans.map(item => {
+                const badgeClass = item.status === 'menunggu'
+                    ? 'bg-amber-100 text-amber-800'
+                    : (item.status === 'diperiksa' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700');
+                const label = item.status === 'menunggu' ? 'Menunggu' : (item.status === 'diperiksa' ? 'Diperiksa' : 'Selesai');
+                const actionBtn = item.status !== 'selesai'
+                    ? `<a href="/dokter/pemeriksaan/${item.id_antrean}/create" class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">${item.status === 'diperiksa' ? 'Lanjutkan' : 'Periksa'}</a>`
+                    : '';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition duration-100">
+                        <td class="px-4 py-3.5 font-display font-bold text-teal-700 tabular-nums">#${item.nomor_antrean}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-semibold text-slate-900">${escapeHtml(item.nama_hewan)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(item.jenis_hewan)} · ${escapeHtml(item.ras)} · ${item.umur} thn (${item.berat_badan} kg)</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="text-slate-800">${escapeHtml(item.nama_pemilik)}</div>
+                            <div class="text-xs text-slate-500 tabular-nums">${escapeHtml(item.no_hp_pemilik)}</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${label}</span>
+                        </td>
+                        <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <a href="/dokter/hewan/${item.id_hewan}/riwayat" class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">Riwayat</a>
+                            ${actionBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        setInterval(fetchAntrean, 15000);
+    </script>
 </body>
 </html>

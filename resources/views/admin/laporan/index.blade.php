@@ -2,35 +2,57 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laporan Klinik — Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 p-6">
-    <div class="max-w-5xl mx-auto">
-        <h1 class="text-2xl font-bold text-teal-700 mb-4">Laporan Kunjungan & Pendapatan</h1>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+    @include('admin.partials.sidebar')
 
-        <form method="GET" class="bg-white border border-slate-300 rounded-xl p-4 mb-6 flex flex-wrap gap-4 items-end">
+    <main class="flex-1 p-6 lg:p-8 max-w-6xl space-y-6">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-slate-900">Laporan Kunjungan & Pendapatan</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
+        </div>
+
+        <form id="form-laporan" method="GET" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-4 items-end">
             <div>
-                <label class="block text-xs font-medium mb-1">Tanggal Awal</label>
-                <input type="date" name="tanggal_awal" value="{{ $tanggalAwal }}" class="rounded border border-slate-300 px-3 py-1.5 text-sm">
+                <label for="tanggal_awal" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Awal</label>
+                <input id="tanggal_awal" type="date" name="tanggal_awal" value="{{ $tanggalAwal }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium mb-1">Tanggal Akhir</label>
-                <input type="date" name="tanggal_akhir" value="{{ $tanggalAkhir }}" class="rounded border border-slate-300 px-3 py-1.5 text-sm">
+                <label for="tanggal_akhir" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Akhir</label>
+                <input id="tanggal_akhir" type="date" name="tanggal_akhir" value="{{ $tanggalAkhir }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
             </div>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-semibold">Filter</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
+                Terapkan Filter
+            </button>
         </form>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div class="bg-white border border-slate-300 rounded-xl p-5">
-                <div class="text-sm text-slate-500">Total Kunjungan</div>
-                <div class="text-2xl font-bold text-teal-700">{{ $totalKunjungan }}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-medium text-slate-500">Total Kunjungan</div>
+                <div id="lap-kunjungan" class="font-display text-3xl font-bold text-teal-700 mt-1 tabular-nums">{{ $totalKunjungan }}</div>
             </div>
-            <div class="bg-white border border-slate-300 rounded-xl p-5">
-                <div class="text-sm text-slate-500">Total Pendapatan Lunas</div>
-                <div class="text-2xl font-bold text-teal-700">Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}</div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-medium text-slate-500">Total Pendapatan Lunas</div>
+                <div id="lap-pendapatan" class="font-display text-3xl font-bold text-teal-700 mt-1 tabular-nums">Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}</div>
             </div>
         </div>
-    </div>
+    </main>
+
+    <script>
+        document.getElementById('form-laporan').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const params = new URLSearchParams(new FormData(this));
+            const res = await fetch(`{{ route('admin.laporan.index') }}?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('lap-kunjungan').textContent = data.totalKunjungan;
+            document.getElementById('lap-pendapatan').textContent = 'Rp ' + Number(data.totalPendapatan).toLocaleString('id-ID');
+        });
+    </script>
 </body>
 </html>

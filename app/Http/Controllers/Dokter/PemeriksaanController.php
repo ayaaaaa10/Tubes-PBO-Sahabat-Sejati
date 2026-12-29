@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Dokter;
 use App\Models\Pemeriksaan;
 use App\Models\PermintaanJadwal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class PemeriksaanController extends Controller
             ->count();
     }
 
-    public function indexAntrean(Request $request): View
+    public function indexAntrean(Request $request): View|JsonResponse
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
@@ -66,6 +67,24 @@ class PemeriksaanController extends Controller
 
         $antreans = $query->orderBy('antreans.nomor_antrean')->get();
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'summary' => $summary,
+                'antreans' => $antreans,
+            ]);
+        }
+
+        $rekanDokter = Dokter::query()
+            ->leftJoin('antreans', function ($join): void {
+                $join->on('dokters.id_dokter', '=', 'antreans.id_dokter')
+                    ->whereDate('antreans.tanggal_kunjungan', today()->toDateString())
+                    ->whereIn('antreans.status', ['menunggu', 'diperiksa']);
+            })
+            ->select('dokters.id_dokter', 'dokters.nama_dokter', 'dokters.spesialisasi', 'dokters.jadwal_praktik', DB::raw('COUNT(antreans.id_antrean) as antrean_aktif'))
+            ->groupBy('dokters.id_dokter', 'dokters.nama_dokter', 'dokters.spesialisasi', 'dokters.jadwal_praktik')
+            ->orderBy('dokters.id_dokter')
+            ->get();
+
         return view('dokter.antrean', [
             'dokter' => $dokter,
             'antreans' => $antreans,
@@ -73,10 +92,11 @@ class PemeriksaanController extends Controller
             'statusFilter' => $statusFilter,
             'search' => $search,
             'waitingCount' => $summary['menunggu'],
+            'rekanDokter' => $rekanDokter,
         ]);
     }
 
-    public function indexRiwayat(Request $request): View
+    public function indexRiwayat(Request $request): View|JsonResponse
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
@@ -102,15 +122,21 @@ class PemeriksaanController extends Controller
             });
         }
 
+        $pemeriksaans = $query->orderByDesc('pemeriksaans.tanggal_periksa')->orderByDesc('pemeriksaans.id_pemeriksaan')->get();
+
+        if ($request->expectsJson()) {
+            return response()->json(['pemeriksaans' => $pemeriksaans]);
+        }
+
         return view('dokter.riwayat-index', [
             'dokter' => $dokter,
-            'pemeriksaans' => $query->orderByDesc('pemeriksaans.tanggal_periksa')->orderByDesc('pemeriksaans.id_pemeriksaan')->get(),
+            'pemeriksaans' => $pemeriksaans,
             'search' => $search,
             'waitingCount' => $this->getWaitingCount($dokter->getId()),
         ]);
     }
 
-    public function indexPasien(Request $request): View
+    public function indexPasien(Request $request): View|JsonResponse
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
@@ -148,9 +174,15 @@ class PemeriksaanController extends Controller
             });
         }
 
+        $hewans = $query->orderBy('hewans.nama_hewan')->get();
+
+        if ($request->expectsJson()) {
+            return response()->json(['hewans' => $hewans]);
+        }
+
         return view('dokter.pasien-index', [
             'dokter' => $dokter,
-            'hewans' => $query->orderBy('hewans.nama_hewan')->get(),
+            'hewans' => $hewans,
             'search' => $search,
             'waitingCount' => $this->getWaitingCount($dokter->getId()),
         ]);
@@ -195,7 +227,7 @@ class PemeriksaanController extends Controller
         ]);
     }
 
-    public function updateJadwal(Request $request): RedirectResponse
+    public function updateJadwal(Request $request): RedirectResponse|JsonResponse
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
@@ -205,13 +237,20 @@ class PemeriksaanController extends Controller
             'alasan' => ['nullable', 'string', 'max:500'],
         ]);
 
-        PermintaanJadwal::create([
+        $permintaan = PermintaanJadwal::create([
             'id_dokter' => $dokter->getId(),
             'jadwal_lama' => $dokter->jadwal_praktik,
             'jadwal_baru' => $validated['jadwal_baru'],
             'alasan' => $validated['alasan'] ?? null,
             'status' => 'menunggu',
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Permintaan perubahan jadwal berhasil dikirim ke Admin untuk persetujuan.',
+                'permintaan' => $permintaan,
+            ]);
+        }
 
         return redirect()
             ->route('dokter.jadwal.index')

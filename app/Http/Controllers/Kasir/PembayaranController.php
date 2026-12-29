@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Kasir;
 use App\Http\Controllers\Controller;
 use App\Models\Kasir;
 use App\Models\Pembayaran;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,7 @@ class PembayaranController extends Controller
         return view('kasir.index', compact('kasir', 'tagihans'));
     }
 
-    public function proses(Request $request, int $id_pemeriksaan): RedirectResponse
+    public function proses(Request $request, int $id_pemeriksaan): RedirectResponse|JsonResponse
     {
         /** @var Kasir $kasir */
         $kasir = Auth::guard('kasir')->user();
@@ -61,6 +62,15 @@ class PembayaranController extends Controller
             (float) ($validated['biaya_obat'] ?? 0)
         );
         $pembayaran->tandaiLunas($validated['metode_bayar']);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pembayaran berhasil diproses dan lunas.',
+                'id_pembayaran' => $pembayaran->id_pembayaran,
+                'total_biaya' => (float) $pembayaran->total_biaya,
+                'nota_url' => route('kasir.pembayaran.nota', $pembayaran->id_pembayaran),
+            ]);
+        }
 
         return redirect()
             ->route('kasir.pembayaran.index')
