@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Di Luar Jam Kerja — Portal Admin</title>
+    <title>Di Luar Jam Kerja — Portal Kasir</title>
     @include('partials.head-assets')
 </head>
 <body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
-    @include('admin.partials.sidebar')
+    @include('kasir.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
-        @include('admin.partials.navbar', ['pageTitle' => 'Akses Dibatasi'])
+        @include('kasir.partials.navbar', ['pageTitle' => 'Akses Dibatasi'])
 
         <main class="flex-1 p-6 lg:p-8 w-full flex items-center justify-center">
             <div class="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center space-y-5">
@@ -23,12 +23,12 @@
                 <div class="space-y-2">
                     <h2 class="font-display text-xl font-bold text-[#0F172A]">Di Luar Hari / Jam Kerja</h2>
                     <p class="text-sm text-[#64748B] leading-relaxed">
-                        Maaf, seluruh sistem <strong>Portal Admin</strong> dinonaktifkan dan tidak bisa diakses di luar jam kerja operasional klinik.
+                        Maaf, seluruh sistem <strong>Portal Kasir</strong> dinonaktifkan dan tidak bisa diakses di luar jam kerja operasional klinik.
                     </p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] space-y-1">
-                    <div>Jam Kerja Operasional Admin: <strong class="text-[#0F172A]">Senin - Sabtu, 08:00 - 17:00 WIB</strong></div>
+                    <div>Jam Kerja Operasional Kasir: <strong class="text-[#0F172A]">Senin - Sabtu, 08:00 - 17:00 WIB</strong></div>
                     <div>Waktu Saat Ini: <strong class="text-[#0F172A]">{{ now()->translatedFormat('l, H:i') }} WIB</strong></div>
                 </div>
 

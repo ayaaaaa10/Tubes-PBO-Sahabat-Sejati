@@ -307,30 +307,40 @@ class AnggotaNuguaTest extends TestCase
         $this->travelBack();
     }
 
-    public function test_admin_dinonaktifkan_di_luar_hari_jam_kerja(): void
+    public function test_kasir_dinonaktifkan_di_luar_hari_jam_kerja(): void
     {
         $this->seed();
 
+        $kasir = \App\Models\Kasir::where('username', 'kasir1')->firstOrFail();
         $admin = \App\Models\Admin::where('username', 'admin')->firstOrFail();
 
-        // Di luar jam kerja (Selasa pukul 19:00) -> semua sistem admin nonaktif
+        // Di luar jam kerja (Selasa pukul 19:00) -> semua sistem kasir nonaktif, admin tetap aktif
         $this->travelTo(\Carbon\Carbon::parse('2026-12-29 19:00:00'));
 
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.index'))
+            ->assertStatus(403)
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.riwayat.index'))
+            ->assertStatus(403)
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.rekap.index'))
+            ->assertStatus(403)
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
         $this->actingAs($admin, 'admin')
             ->get(route('admin.laporan.index'))
-            ->assertStatus(403)
-            ->assertSee('Di Luar Hari / Jam Kerja');
+            ->assertOk();
 
-        $this->actingAs($admin, 'admin')
-            ->get(route('admin.dokters.index'))
-            ->assertStatus(403)
-            ->assertSee('Di Luar Hari / Jam Kerja');
-
-        // Di dalam jam kerja (Selasa pukul 10:00) -> normal
+        // Di dalam jam kerja (Selasa pukul 10:00) -> kasir normal
         $this->travelTo(\Carbon\Carbon::parse('2026-12-29 10:00:00'));
 
-        $this->actingAs($admin, 'admin')
-            ->get(route('admin.laporan.index'))
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.index'))
             ->assertOk()
             ->assertDontSee('Di Luar Hari / Jam Kerja');
 

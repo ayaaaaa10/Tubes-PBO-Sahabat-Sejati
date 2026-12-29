@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Base\PegawaiKlinik;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kasir extends PegawaiKlinik
@@ -42,6 +44,23 @@ class Kasir extends PegawaiKlinik
     public function getDashboardRoute(): string
     {
         return 'kasir.pembayaran.index';
+    }
+
+    public function isDalamJamKerja(?CarbonInterface $waktu = null): bool
+    {
+        if (app()->runningUnitTests() && ! Carbon::hasTestNow() && $waktu === null) {
+            return true;
+        }
+
+        $now = $waktu ?? now();
+        $inDayRange = $now->dayOfWeekIso >= 1 && $now->dayOfWeekIso <= 6; // Senin - Sabtu
+        if (! $inDayRange) {
+            return false;
+        }
+
+        $jam = $now->format('H:i');
+
+        return $jam >= '08:00' && $jam <= '17:00';
     }
 
     public function pembayarans(): HasMany

@@ -15,16 +15,16 @@ class RoleMiddleware
             if (Auth::guard($role)->check()) {
                 Auth::shouldUse($role);
 
-                if ($role === 'admin') {
-                    $admin = Auth::guard('admin')->user();
-                    if ($admin && ! $admin->isDalamJamKerja()) {
+                if ($role === 'kasir') {
+                    $kasir = Auth::guard('kasir')->user();
+                    if ($kasir && ! $kasir->isDalamJamKerja()) {
                         if ($request->expectsJson()) {
                             return response()->json([
-                                'message' => 'Di luar hari/jam kerja. Seluruh sistem Admin dinonaktifkan.',
+                                'message' => 'Di luar hari/jam kerja. Seluruh sistem Kasir dinonaktifkan.',
                             ], 403);
                         }
 
-                        return response()->view('admin.di-luar-jam', ['admin' => $admin], 403);
+                        return response()->view('kasir.di-luar-jam', ['kasir' => $kasir], 403);
                     }
                 }
 
