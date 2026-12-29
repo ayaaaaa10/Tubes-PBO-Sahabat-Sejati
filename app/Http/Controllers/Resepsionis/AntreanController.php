@@ -31,12 +31,20 @@ class AntreanController extends Controller
             ->orderBy('nomor_antrean')
             ->get();
 
-        $dokters = Dokter::orderBy('id_dokter')->get()
+        $semuaDokter = Dokter::orderBy('id_dokter')->get();
+
+        // Dokter yang jadwalnya jatuh pada hari ini (agar antrean hari ini tidak hilang di luar shift/jam tutup)
+        $dokters = $semuaDokter
+            ->filter(fn (Dokter $d): bool => $d->isJadwalHariIni())
+            ->values();
+
+        // Dokter yang sedang aktif tepat pada jam sekarang (untuk kartu "Dokter Sedang Praktik Sekarang")
+        $dokterSedangPraktik = $semuaDokter
             ->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())
             ->values();
 
-        $aktifDokterIds = $dokters->pluck('id_dokter')->all();
-        $allToday = $allToday->whereIn('id_dokter', $aktifDokterIds)->values();
+        $hariIniDokterIds = $dokters->pluck('id_dokter')->all();
+        $allToday = $allToday->whereIn('id_dokter', $hariIniDokterIds)->values();
 
         $totalAntreanHariIni = $allToday->count();
         $kepadatan = match (true) {
@@ -63,7 +71,7 @@ class AntreanController extends Controller
             ],
         };
 
-        $rekapDokter = $dokters
+        $rekapDokter = $dokterSedangPraktik
             ->map(function (Dokter $d) use ($allToday) {
                 $milikDokter = $allToday->where('id_dokter', $d->id_dokter);
                 $sedang = $milikDokter->firstWhere('status', 'diperiksa');
