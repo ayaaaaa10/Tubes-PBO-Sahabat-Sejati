@@ -6,12 +6,12 @@
     <title>Portal Kasir — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
-    <aside class="w-64 shrink-0 bg-white border-r border-[#E5E7EB] flex flex-col justify-between min-h-screen">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
+    <aside class="w-64 shrink-0 bg-white border-r border-[#E2E8F0] flex flex-col justify-between min-h-screen">
         <div>
-            <div class="p-5 border-b border-[#E5E7EB]">
+            <div class="p-5 border-b border-[#E2E8F0]">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-[#18181B] text-white flex items-center justify-center shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"/>
                         </svg>
@@ -29,7 +29,7 @@
 
             <nav class="p-3 space-y-1 text-sm">
                 <a href="{{ route('kasir.pembayaran.index') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#F3F4F6] text-[#111827] font-semibold">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-semibold">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185Z"/>
                     </svg>
@@ -38,7 +38,7 @@
             </nav>
         </div>
 
-        <div class="p-4 border-t border-[#E5E7EB] text-xs text-[#9CA3AF]">
+        <div class="p-4 border-t border-[#E2E8F0] text-xs text-[#94A3B8]">
             Klinik Hewan Sahabat Sejati
         </div>
     </aside>
@@ -127,7 +127,7 @@
                                 <td class="px-4 py-3.5 action-cell">
                                     @if ($t->status_bayar === 'lunas' && $t->id_pembayaran)
                                         <a href="{{ route('kasir.pembayaran.nota', $t->id_pembayaran) }}"
-                                           class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-[#111827] hover:bg-[#F9FAFB] text-xs font-medium whitespace-nowrap">
+                                           class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium whitespace-nowrap">
                                             Cetak Nota PDF
                                         </a>
                                     @else
@@ -147,7 +147,7 @@
                                                 <option value="Debit">Debit</option>
                                             </select>
                                             <span class="preview-total text-xs font-semibold text-[#111827] tabular-nums">Rp 0</span>
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium whitespace-nowrap">
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium whitespace-nowrap">
                                                 Bayar
                                             </button>
                                         </form>

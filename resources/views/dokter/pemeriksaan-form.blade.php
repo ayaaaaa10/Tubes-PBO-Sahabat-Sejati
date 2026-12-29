@@ -6,7 +6,7 @@
     <title>Form Pemeriksaan — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -15,10 +15,10 @@
         <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h2 class="font-display text-xl font-bold text-[#111827]">Pemeriksaan Pasien (#{{ $antrean->nomor_antrean }})</h2>
-                    <p class="text-sm text-[#6B7280] mt-0.5">Pasien {{ $antrean->nama_hewan }} · Pemilik {{ $antrean->nama_pemilik }}</p>
+                    <h2 class="font-display text-xl font-bold text-[#0F172A]">Pemeriksaan Pasien (#{{ $antrean->nomor_antrean }})</h2>
+                    <p class="text-sm text-[#64748B] mt-0.5">Pasien {{ $antrean->nama_hewan }} · Pemilik {{ $antrean->nama_pemilik }}</p>
                 </div>
-                <a href="{{ route('dokter.antrean.index') }}" class="px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]">
+                <a href="{{ route('dokter.antrean.index') }}" class="px-3.5 py-2 rounded-lg border border-[#CBD5E1] bg-white text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap">
                     Kembali ke Antrean
                 </a>
             </div>
@@ -51,10 +51,10 @@
                             <textarea id="catatan_obat" name="catatan_obat" rows="2" class="w-full rounded-lg border border-[#D1D5DB] p-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#18181B]" placeholder="Nama obat dan dosis...">{{ old('catatan_obat') }}</textarea>
                         </div>
                         <div class="pt-2 flex gap-3">
-                            <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white font-medium text-sm transition duration-150">
+                            <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-medium text-sm transition duration-150">
                                 Simpan Pemeriksaan & Selesaikan
                             </button>
-                            <a href="{{ route('dokter.antrean.index') }}" class="px-5 py-2.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-sm font-medium text-[#111827]">
+                            <a href="{{ route('dokter.antrean.index') }}" class="px-5 py-2.5 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-sm font-medium text-[#0F172A]">
                                 Batal
                             </a>
                         </div>

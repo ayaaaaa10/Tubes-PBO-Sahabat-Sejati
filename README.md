@@ -49,20 +49,20 @@ Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi web internal klinik hew
 
 ---
 
-## 🎨 Panduan Pewarnaan & UI (Full Light Mode · Linear / Shadcn UI)
+## 🎨 Panduan Pewarnaan & UI (Full Light Mode · Crisp Blue)
 
 | Token | Nama | Hex | Class Tailwind | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRIMARY` | Charcoal Zinc | `#18181B` | `bg-[#18181B] text-white` | Tombol aksi utama (*Masuk*, *Simpan*, *Periksa*, *Bayar*) |
-| `PRIMARY_HOVER` | Zinc 800 | `#27272A` | `hover:bg-[#27272A]` | Hover tombol utama |
-| `ACTIVE_MENU` | Soft Gray | `#F3F4F6` | `bg-[#F3F4F6] text-[#111827]` | Menu sidebar aktif (`rounded-lg`, tanpa blok warna mencolok) |
-| `BG_APP` | Alabaster Canvas | `#F9FAFB` | `bg-[#F9FAFB]` | Background area konten utama, header tabel, kartu profil |
+| `PRIMARY` | Royal Clinical Blue | `#1D4ED8` | `bg-[#1D4ED8] text-white` | Tombol aksi utama (*Masuk*, *Simpan*, *Periksa*, *Bayar*), teks menu aktif |
+| `PRIMARY_HOVER` | Deep Cobalt | `#1E40AF` | `hover:bg-[#1E40AF]` | Hover tombol utama |
+| `ACTIVE_MENU` | Soft Ice Blue | `#EFF6FF` | `bg-[#EFF6FF] text-[#1D4ED8]` | Menu sidebar aktif (`rounded-lg`), hover outline button, badge `"Anda"` |
+| `BG_APP` | Ice Slate Canvas | `#F8FAFC` | `bg-[#F8FAFC]` | Background area konten utama, header tabel, kartu profil |
 | `BG_CARD` | Pure White | `#FFFFFF` | `bg-white` | Sidebar, Top Navbar, kartu, form input, kontainer tabel |
-| `BORDER` | Crisp Border | `#E5E7EB` | `border-[#E5E7EB]` | Garis tepi `1px` kartu, sidebar, navbar, dan tabel |
-| `BORDER_INPUT` | Input / Outline | `#D1D5DB` | `border-[#D1D5DB]` | Border input dan tombol sekunder (*Rekam Medis*, *Keluar*) |
-| `TEXT_PRIMARY` | Ink Black | `#111827` | `text-[#111827]` | Judul halaman, menu aktif, teks utama |
-| `TEXT_MUTED` | Slate Gray | `#6B7280` | `text-[#6B7280]` | Menu tidak aktif, label, header tabel uppercase |
-| `TEXT_SUBTLE` | Muted Gray | `#9CA3AF` | `text-[#9CA3AF]` | Footer sidebar dan teks keterangan ringan |
+| `BORDER` | Crisp Border | `#E2E8F0` | `border-[#E2E8F0]` | Garis tepi `1px` kartu, sidebar, navbar, dan tabel |
+| `BORDER_INPUT` | Input / Outline | `#CBD5E1` | `border-[#CBD5E1]` | Border input dan tombol sekunder (*Rekam Medis*, *Keluar*) |
+| `TEXT_PRIMARY` | Deep Slate | `#0F172A` | `text-[#0F172A]` | Judul halaman, teks utama |
+| `TEXT_MUTED` | Slate Gray | `#64748B` | `text-[#64748B]` | Menu tidak aktif, label, header tabel uppercase |
+| `TEXT_SUBTLE` | Muted Slate | `#94A3B8` | `text-[#94A3B8]` | Footer sidebar dan teks keterangan ringan |
 
 ### Warna Badge Status
 - `menunggu` / `belum_lunas`: `bg-amber-100 text-amber-800` (`#FEF3C7` / `#B45309`)

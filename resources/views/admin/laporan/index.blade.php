@@ -6,7 +6,7 @@
     <title>Laporan Klinik — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -27,7 +27,7 @@
                     <label for="tanggal_akhir" class="block text-xs font-medium text-[#4B5563] mb-1">Tanggal Akhir</label>
                     <input id="tanggal_akhir" type="date" name="tanggal_akhir" value="{{ $tanggalAkhir }}" class="rounded-lg border border-[#D1D5DB] px-3 py-1.5 text-sm">
                 </div>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-medium">
                     Terapkan Filter
                 </button>
             </form>

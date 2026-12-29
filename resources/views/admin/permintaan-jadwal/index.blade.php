@@ -6,7 +6,7 @@
     <title>Permintaan Perubahan Jadwal Dokter — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -53,9 +53,9 @@
                                 <td class="px-4 py-3.5 text-right space-x-2 req-actions whitespace-nowrap">
                                     @if ($p->status === 'menunggu')
                                         <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.setujui', $p) }}')"
-                                            class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium whitespace-nowrap">Setujui</button>
+                                            class="px-3 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium whitespace-nowrap">Setujui</button>
                                         <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.tolak', $p) }}')"
-                                            class="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-[#111827] hover:bg-[#F9FAFB] text-xs font-medium whitespace-nowrap">Tolak</button>
+                                            class="px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F1F5F9] text-xs font-medium whitespace-nowrap">Tolak</button>
                                     @endif
                                 </td>
                             </tr>

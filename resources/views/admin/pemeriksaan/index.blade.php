@@ -6,7 +6,7 @@
     <title>Kelola Pemeriksaan — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">

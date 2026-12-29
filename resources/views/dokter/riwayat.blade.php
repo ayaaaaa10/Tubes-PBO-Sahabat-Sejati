@@ -6,7 +6,7 @@
     <title>Riwayat Rekam Medis — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -20,7 +20,7 @@
                         {{ $hewan->jenis_hewan }} ({{ $hewan->ras }}) · {{ $hewan->jenis_kelamin }} · {{ $hewan->umur }} thn · {{ $hewan->berat_badan }} kg
                     </p>
                 </div>
-                <a href="{{ route('dokter.antrean.index') }}" class="px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]">
+                <a href="{{ route('dokter.antrean.index') }}" class="px-3.5 py-2 rounded-lg border border-[#CBD5E1] bg-white text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap">
                     Kembali ke Antrean
                 </a>
             </div>
