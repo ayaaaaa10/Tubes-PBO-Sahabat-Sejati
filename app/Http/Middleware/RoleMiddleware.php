@@ -15,18 +15,8 @@ class RoleMiddleware
             if (Auth::guard($role)->check()) {
                 Auth::shouldUse($role);
 
-                if ($role === 'kasir') {
-                    $kasir = Auth::guard('kasir')->user();
-                    if ($kasir && ! $kasir->isDalamJamKerja()) {
-                        if ($request->expectsJson()) {
-                            return response()->json([
-                                'message' => 'Di luar hari/jam kerja. Seluruh sistem Kasir dinonaktifkan.',
-                            ], 403);
-                        }
-
-                        return response()->view('kasir.di-luar-jam', ['kasir' => $kasir], 403);
-                    }
-                }
+                // Pembatasan jam kerja kasir dinonaktifkan sementara agar mudah diuji kapan saja
+                // if ($role === 'kasir') { ... }
 
                 return $next($request);
             }

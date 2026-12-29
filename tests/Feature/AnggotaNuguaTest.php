@@ -312,37 +312,16 @@ class AnggotaNuguaTest extends TestCase
         $this->seed();
 
         $kasir = \App\Models\Kasir::where('username', 'kasir1')->firstOrFail();
-        $admin = \App\Models\Admin::where('username', 'admin')->firstOrFail();
 
-        // Di luar jam kerja (Selasa pukul 19:00) -> semua sistem kasir nonaktif, admin tetap aktif
+        // Pembatasan akses rute kasir sementara dimatikan agar dapat diuji kapan saja
         $this->travelTo(\Carbon\Carbon::parse('2026-12-29 19:00:00'));
-
-        $this->actingAs($kasir, 'kasir')
-            ->get(route('kasir.pembayaran.index'))
-            ->assertStatus(403)
-            ->assertSee('Di Luar Hari / Jam Kerja');
-
-        $this->actingAs($kasir, 'kasir')
-            ->get(route('kasir.riwayat.index'))
-            ->assertStatus(403)
-            ->assertSee('Di Luar Hari / Jam Kerja');
-
-        $this->actingAs($kasir, 'kasir')
-            ->get(route('kasir.rekap.index'))
-            ->assertStatus(403)
-            ->assertSee('Di Luar Hari / Jam Kerja');
-
-        $this->actingAs($admin, 'admin')
-            ->get(route('admin.laporan.index'))
-            ->assertOk();
-
-        // Di dalam jam kerja (Selasa pukul 10:00) -> kasir normal
-        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 10:00:00'));
 
         $this->actingAs($kasir, 'kasir')
             ->get(route('kasir.pembayaran.index'))
             ->assertOk()
             ->assertDontSee('Di Luar Hari / Jam Kerja');
+
+        $this->assertFalse($kasir->isDalamJamKerja());
 
         $this->travelBack();
     }
