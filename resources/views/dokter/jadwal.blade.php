@@ -33,11 +33,53 @@
                     <form id="form-jadwal" method="POST" action="{{ route('dokter.jadwal.update') }}" class="space-y-4">
                         @csrf
                         @method('PUT')
-                        <div>
-                            <label for="jadwal_baru" class="block text-xs font-medium text-[#334155] mb-1.5">Usulan Jadwal Baru</label>
-                            <input id="jadwal_baru" type="text" name="jadwal_baru" value="{{ old('jadwal_baru') }}" required
-                                   class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
-                                   placeholder="Contoh: Senin - Sabtu, 09:00 - 17:00">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="hari_mulai" class="block text-xs font-medium text-[#334155] mb-1.5">Hari Mulai</label>
+                                <div class="relative">
+                                    <select id="hari_mulai" name="hari_mulai" required
+                                            class="appearance-none w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-8 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                                        @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $hari)
+                                            <option value="{{ $hari }}" @selected(old('hari_mulai', 'Senin') === $hari)>{{ $hari }}</option>
+                                        @endforeach
+                                    </select>
+                                    <svg class="pointer-events-none absolute right-2.5 top-3 w-3.5 h-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="hari_selesai" class="block text-xs font-medium text-[#334155] mb-1.5">Hari Selesai</label>
+                                <div class="relative">
+                                    <select id="hari_selesai" name="hari_selesai" required
+                                            class="appearance-none w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-8 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                                        @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $hari)
+                                            <option value="{{ $hari }}" @selected(old('hari_selesai', 'Jumat') === $hari)>{{ $hari }}</option>
+                                        @endforeach
+                                    </select>
+                                    <svg class="pointer-events-none absolute right-2.5 top-3 w-3.5 h-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="jam_mulai" class="block text-xs font-medium text-[#334155] mb-1.5">Jam Mulai</label>
+                                <input id="jam_mulai" type="time" name="jam_mulai" value="{{ old('jam_mulai', '08:00') }}" required
+                                       class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                            </div>
+                            <div>
+                                <label for="jam_selesai" class="block text-xs font-medium text-[#334155] mb-1.5">Jam Selesai</label>
+                                <input id="jam_selesai" type="time" name="jam_selesai" value="{{ old('jam_selesai', '15:00') }}" required
+                                       class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                            </div>
+                        </div>
+
+                        <div class="px-3 py-2 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E40AF]">
+                            Pratinjau Jadwal Baru: <strong id="jadwal-preview">Senin - Jumat, 08:00 - 15:00</strong>
                         </div>
 
                         <div>
@@ -121,11 +163,31 @@
     </div>
 
     <script>
+        function updatePreview() {
+            const hm = document.getElementById('hari_mulai').value;
+            const hs = document.getElementById('hari_selesai').value;
+            const jm = document.getElementById('jam_mulai').value || '08:00';
+            const js = document.getElementById('jam_selesai').value || '15:00';
+            const hari = hm === hs ? hm : `${hm} - ${hs}`;
+            document.getElementById('jadwal-preview').textContent = `${hari}, ${jm} - ${js}`;
+        }
+
+        ['hari_mulai', 'hari_selesai', 'jam_mulai', 'jam_selesai'].forEach(id => {
+            document.getElementById(id)?.addEventListener('change', updatePreview);
+            document.getElementById(id)?.addEventListener('input', updatePreview);
+        });
+        updatePreview();
+
         document.getElementById('form-jadwal').addEventListener('submit', async function (e) {
             e.preventDefault();
             const btn = document.getElementById('btn-jadwal-submit');
-            const jadwalBaru = document.getElementById('jadwal_baru').value.trim();
+            const hariMulai = document.getElementById('hari_mulai').value;
+            const hariSelesai = document.getElementById('hari_selesai').value;
+            const jamMulai = document.getElementById('jam_mulai').value;
+            const jamSelesai = document.getElementById('jam_selesai').value;
             const alasan = document.getElementById('alasan').value.trim();
+            const alertBox = document.getElementById('jadwal-alert');
+
             btn.disabled = true;
             btn.textContent = 'Mengirim...';
 
@@ -136,16 +198,27 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                 },
-                body: JSON.stringify({ jadwal_baru: jadwalBaru, alasan: alasan || null }),
+                body: JSON.stringify({
+                    hari_mulai: hariMulai,
+                    hari_selesai: hariSelesai,
+                    jam_mulai: jamMulai,
+                    jam_selesai: jamSelesai,
+                    alasan: alasan || null,
+                }),
             });
 
             btn.disabled = false;
             btn.textContent = 'Kirim Permintaan ke Admin';
 
-            if (!res.ok) return;
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alertBox.className = 'p-3.5 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200';
+                alertBox.textContent = data.message || 'Gagal mengirim permintaan jadwal. Pastikan jam selesai lebih besar dari jam mulai.';
+                alertBox.classList.remove('hidden');
+                return;
+            }
 
-            const alertBox = document.getElementById('jadwal-alert');
+            alertBox.className = 'p-3.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200';
             alertBox.textContent = data.message;
             alertBox.classList.remove('hidden');
 
@@ -161,7 +234,7 @@
                     <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">Menunggu Admin</span></td>
                 </tr>
             `);
-            this.reset();
+            document.getElementById('alasan').value = '';
         });
         function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     </script>

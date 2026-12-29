@@ -24,10 +24,35 @@ class PemeriksaanController extends Controller
             ->count();
     }
 
+    private function guardJamPraktik(Request $request, Dokter $dokter, string $pageTitle): View|JsonResponse|null
+    {
+        if ($dokter->isDalamJamPraktik()) {
+            return null;
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Di luar hari/jam kerja. Maaf, tidak bisa diakses.',
+                'jadwal_praktik' => $dokter->jadwal_praktik,
+            ], 403);
+        }
+
+        return view('dokter.di-luar-jam', [
+            'dokter' => $dokter,
+            'pageTitle' => $pageTitle,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
+        ]);
+    }
+
     public function indexAntrean(Request $request): View|JsonResponse
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
+
+        if ($blocked = $this->guardJamPraktik($request, $dokter, 'Antrean Hari Ini')) {
+            return $blocked;
+        }
+
         $statusFilter = $request->query('status');
         $search = trim((string) $request->query('q', ''));
 
@@ -219,10 +244,14 @@ class PemeriksaanController extends Controller
         ]);
     }
 
-    public function showJadwal(): View
+    public function showJadwal(Request $request): View
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
+
+        if ($blocked = $this->guardJamPraktik($request, $dokter, 'Jadwal Praktik Dokter')) {
+            return $blocked;
+        }
 
         $semuaDokter = Dokter::query()
             ->leftJoin('antreans', function ($join): void {
@@ -258,20 +287,42 @@ class PemeriksaanController extends Controller
         ]);
     }
 
-    public function updateJadwal(Request $request): RedirectResponse|JsonResponse
+    public function updateJadwal(Request $request): RedirectResponse|JsonResponse|View
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
 
-        $validated = $request->validate([
-            'jadwal_baru' => ['required', 'string', 'max:255'],
-            'alasan' => ['nullable', 'string', 'max:500'],
-        ]);
+        if ($blocked = $this->guardJamPraktik($request, $dokter, 'Jadwal Praktik Dokter')) {
+            return $blocked;
+        }
+
+        $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+        if ($request->filled('hari_mulai') || $request->filled('jam_mulai')) {
+            $validated = $request->validate([
+                'hari_mulai' => ['required', 'in:' . implode(',', $hariList)],
+                'hari_selesai' => ['required', 'in:' . implode(',', $hariList)],
+                'jam_mulai' => ['required', 'date_format:H:i'],
+                'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
+                'alasan' => ['nullable', 'string', 'max:500'],
+            ]);
+
+            $hariLabel = $validated['hari_mulai'] === $validated['hari_selesai']
+                ? $validated['hari_mulai']
+                : "{$validated['hari_mulai']} - {$validated['hari_selesai']}";
+            $jadwalBaru = "{$hariLabel}, {$validated['jam_mulai']} - {$validated['jam_selesai']}";
+        } else {
+            $validated = $request->validate([
+                'jadwal_baru' => ['required', 'string', 'max:255'],
+                'alasan' => ['nullable', 'string', 'max:500'],
+            ]);
+            $jadwalBaru = $validated['jadwal_baru'];
+        }
 
         $permintaan = PermintaanJadwal::create([
             'id_dokter' => $dokter->getId(),
             'jadwal_lama' => $dokter->jadwal_praktik,
-            'jadwal_baru' => $validated['jadwal_baru'],
+            'jadwal_baru' => $jadwalBaru,
             'alasan' => $validated['alasan'] ?? null,
             'status' => 'menunggu',
         ]);
@@ -315,10 +366,14 @@ class PemeriksaanController extends Controller
         ]);
     }
 
-    public function create(int $id_antrean): View
+    public function create(Request $request, int $id_antrean): View
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
+
+        if ($blocked = $this->guardJamPraktik($request, $dokter, 'Input Pemeriksaan')) {
+            return $blocked;
+        }
 
         $antrean = DB::table('antreans')
             ->join('hewans', 'antreans.id_hewan', '=', 'hewans.id_hewan')
@@ -361,10 +416,14 @@ class PemeriksaanController extends Controller
         ]);
     }
 
-    public function store(Request $request, int $id_antrean): RedirectResponse
+    public function store(Request $request, int $id_antrean): RedirectResponse|JsonResponse|View
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
+
+        if ($blocked = $this->guardJamPraktik($request, $dokter, 'Simpan Pemeriksaan')) {
+            return $blocked;
+        }
 
         $antrean = DB::table('antreans')
             ->where('id_antrean', $id_antrean)

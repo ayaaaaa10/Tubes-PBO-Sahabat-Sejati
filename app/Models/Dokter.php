@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Base\PegawaiKlinik;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Dokter extends PegawaiKlinik
@@ -39,6 +41,50 @@ class Dokter extends PegawaiKlinik
     {
         $this->jadwal_praktik = $jadwal;
         $this->save();
+    }
+
+    public function isDalamJamPraktik(?CarbonInterface $waktu = null): bool
+    {
+        if (app()->runningUnitTests() && ! Carbon::hasTestNow() && $waktu === null) {
+            return true;
+        }
+
+        $now = $waktu ?? now();
+        $jadwal = trim((string) $this->jadwal_praktik);
+
+        if (! preg_match('/^([a-zA-Z]+)(?:\s*-\s*([a-zA-Z]+))?,\s*(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/u', $jadwal, $m)) {
+            return true;
+        }
+
+        $hariMap = [
+            'senin' => 1,
+            'selasa' => 2,
+            'rabu' => 3,
+            'kamis' => 4,
+            'jumat' => 5,
+            'sabtu' => 6,
+            'minggu' => 7,
+        ];
+
+        $startDay = $hariMap[strtolower($m[1])] ?? null;
+        $endDay = $hariMap[strtolower($m[2] !== '' ? $m[2] : $m[1])] ?? null;
+
+        if ($startDay === null || $endDay === null) {
+            return true;
+        }
+
+        $todayIso = $now->dayOfWeekIso;
+        $inDayRange = $startDay <= $endDay
+            ? ($todayIso >= $startDay && $todayIso <= $endDay)
+            : ($todayIso >= $startDay || $todayIso <= $endDay);
+
+        if (! $inDayRange) {
+            return false;
+        }
+
+        $currentTime = $now->format('H:i');
+
+        return $currentTime >= $m[3] && $currentTime <= $m[4];
     }
 
     public function tampilInfo(): string

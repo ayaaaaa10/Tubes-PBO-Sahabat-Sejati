@@ -245,4 +245,65 @@ class AnggotaNuguaTest extends TestCase
             'status' => 'menunggu',
         ]);
     }
+
+    public function test_dokter_dibatasi_di_luar_hari_jam_praktik_kecuali_riwayat_rekam_medis(): void
+    {
+        $this->seed();
+
+        $dokter = \App\Models\Dokter::where('username', 'dokter1')->firstOrFail();
+
+        // Uji submit jadwal terstruktur (hari + jam)
+        $this->actingAs($dokter, 'dokter')
+            ->put(route('dokter.jadwal.update'), [
+                'hari_mulai' => 'Selasa',
+                'hari_selesai' => 'Rabu',
+                'jam_mulai' => '08:00',
+                'jam_selesai' => '15:00',
+                'alasan' => 'Jadwal baru',
+            ])
+            ->assertRedirect(route('dokter.jadwal.index'));
+
+        $this->assertDatabaseHas('permintaan_jadwals', [
+            'id_dokter' => $dokter->id_dokter,
+            'jadwal_baru' => 'Selasa - Rabu, 08:00 - 15:00',
+            'status' => 'menunggu',
+        ]);
+
+        // Simulasikan Admin menyetujui jadwal Selasa - Rabu, 08:00 - 15:00
+        $dokter->aturJadwal('Selasa - Rabu, 08:00 - 15:00');
+
+        // Di luar hari/jam praktik (Kamis pukul 10:00) -> antrean & jadwal diblokir, riwayat tetap bisa
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-31 10:00:00')); // Kamis
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.antrean.index'))
+            ->assertOk()
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.jadwal.index'))
+            ->assertOk()
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.riwayat.index'))
+            ->assertOk()
+            ->assertDontSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.pasien.index'))
+            ->assertOk()
+            ->assertDontSee('Di Luar Hari / Jam Kerja');
+
+        // Di dalam hari/jam praktik (Selasa pukul 10:00) -> antrean dapat diakses
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 10:00:00')); // Selasa
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.antrean.index'))
+            ->assertOk()
+            ->assertSee('Antrean Aktif')
+            ->assertDontSee('Di Luar Hari / Jam Kerja');
+
+        $this->travelBack();
+    }
 }
