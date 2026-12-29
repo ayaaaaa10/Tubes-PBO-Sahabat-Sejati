@@ -27,7 +27,9 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('resepsionis.antreans.store') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6">
+        <div id="ajax-error-box" class="hidden rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"></div>
+
+        <form id="form-pendaftaran-antrean" method="POST" action="{{ route('resepsionis.antreans.store') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6">
             @csrf
             <input type="hidden" name="mode" id="input-mode" value="{{ old('mode', 'baru') }}">
 
@@ -190,7 +192,7 @@
             </div>
 
             <div class="flex items-center gap-3 pt-2">
-                <button type="submit"
+                <button id="btn-submit-antrean" type="submit"
                         class="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition cursor-pointer">
                     Simpan &amp; Masuk Antrean
                 </button>
@@ -248,6 +250,110 @@
             }
             pemilikLamaSelect?.addEventListener('change', togglePemilikBaru);
             togglePemilikBaru();
+
+            const form = document.getElementById('form-pendaftaran-antrean');
+            const submitBtn = document.getElementById('btn-submit-antrean');
+            const errorBox = document.getElementById('ajax-error-box');
+
+            form?.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (errorBox) {
+                    errorBox.classList.add('hidden');
+                    errorBox.innerHTML = '';
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Menyimpan...';
+                }
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+
+                    const data = await res.json().catch(() => ({}));
+
+                    if (!res.ok) {
+                        const msgs = data.errors ? Object.values(data.errors).flat() : [data.message || 'Gagal menyimpan data antrean.'];
+                        if (errorBox) {
+                            errorBox.innerHTML = '<p class="font-semibold">Periksa kembali data pendaftaran:</p><ul class="mt-1 list-disc list-inside text-xs">' +
+                                msgs.map(m => `<li>${String(m).replace(/</g, '&lt;')}</li>`).join('') + '</ul>';
+                            errorBox.classList.remove('hidden');
+                        }
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Simpan & Masuk Antrean';
+                        }
+                        return;
+                    }
+
+                    document.getElementById('pop-nomor').textContent = `#${data.nomor_antrean}`;
+                    document.getElementById('pop-tanggal').textContent = data.tanggal_kunjungan;
+                    document.getElementById('pop-hewan').textContent = `${data.nama_hewan} — ${data.jenis_hewan}`;
+                    document.getElementById('pop-pemilik').textContent = `${data.nama_pemilik} (${data.no_hp_pemilik})`;
+                    document.getElementById('pop-dokter').textContent = data.dokter_nama;
+                    document.getElementById('pop-kategori').textContent = `${data.dokter_spesialisasi} • ${data.dokter_jadwal}`;
+                    document.getElementById('pop-keluhan').textContent = data.keluhan_awal && data.keluhan_awal.trim()
+                        ? data.keluhan_awal
+                        : 'Tidak ada catatan keluhan awal.';
+                    document.getElementById('pop-selesai-btn').href = data.redirect_url;
+                    document.getElementById('modal-antrean-sukses').classList.remove('hidden');
+                } catch (err) {
+                    form.submit();
+                }
+            });
         })();
     </script>
+
+    {{-- Pop-up Detail Antrean Setelah Simpan --}}
+    <div id="modal-antrean-sukses" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-lg">
+            <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+                        Berhasil Masuk Antrean
+                    </span>
+                    <h4 class="font-display text-lg font-bold text-[#0F172A] mt-1">Detail Pendaftaran Antrean</h4>
+                </div>
+                <div class="text-right">
+                    <div class="text-[11px] text-[#64748B]">Nomor Antrean</div>
+                    <div id="pop-nomor" class="font-display text-3xl font-bold text-[#1D4ED8] tabular-nums">#1</div>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex justify-between">
+                    <span class="text-[#64748B]">Tanggal Kunjungan</span>
+                    <strong id="pop-tanggal" class="text-[#0F172A]">-</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div class="text-[#64748B]">Pasien &amp; Pemilik</div>
+                    <div id="pop-hewan" class="font-semibold text-sm text-[#0F172A]">-</div>
+                    <div id="pop-pemilik" class="text-[#475569]">-</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] space-y-1">
+                    <div class="text-[#1E40AF]">Dokter Ditugaskan Otomatis</div>
+                    <div id="pop-dokter" class="font-semibold text-sm text-[#0F172A]">-</div>
+                    <div id="pop-kategori" class="text-[#1D4ED8]">-</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div class="text-[#64748B]">Keluhan Awal</div>
+                    <div id="pop-keluhan" class="text-[#0F172A]">-</div>
+                </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <a id="pop-selesai-btn" href="{{ route('resepsionis.antreans.index') }}"
+                   class="w-full text-center px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition">
+                    Selesai
+                </a>
+            </div>
+        </div>
+    </div>
 @endsection

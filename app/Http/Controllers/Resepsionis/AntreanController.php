@@ -170,7 +170,7 @@ class AntreanController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $tanggalHariIni = today()->toDateString();
         $mode = $request->input('mode', $request->filled('id_hewan') ? 'lama' : 'baru');
@@ -200,6 +200,8 @@ class AntreanController extends Controller
                 ? Auth::guard('resepsionis')->id()
                 : ($validated['id_resepsionis'] ?? null);
 
+            $hewan = Hewan::with('pemilik')->findOrFail($validated['id_hewan']);
+
             Antrean::create([
                 'id_hewan' => $validated['id_hewan'],
                 'id_dokter' => $dokter->getId(),
@@ -209,6 +211,22 @@ class AntreanController extends Controller
                 'status' => 'menunggu',
                 'keluhan_awal' => $validated['keluhan_awal'] ?? null,
             ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'nomor_antrean' => $nomorBerikutnya,
+                    'tanggal_kunjungan' => today()->translatedFormat('d M Y'),
+                    'nama_pemilik' => $hewan->pemilik->nama_pemilik ?? '-',
+                    'no_hp_pemilik' => $hewan->pemilik->no_hp ?? '-',
+                    'nama_hewan' => $hewan->nama_hewan,
+                    'jenis_hewan' => "{$hewan->jenis_hewan} ({$hewan->ras})",
+                    'dokter_nama' => $dokter->nama_dokter,
+                    'dokter_spesialisasi' => $dokter->spesialisasi,
+                    'dokter_jadwal' => $dokter->jadwal_praktik,
+                    'keluhan_awal' => $validated['keluhan_awal'] ?? null,
+                    'redirect_url' => route('resepsionis.antreans.index'),
+                ]);
+            }
 
             return redirect()->route('resepsionis.antreans.index')
                 ->with('success', "Antrean #{$nomorBerikutnya} berhasil didaftarkan ke {$dokter->nama_dokter} ({$dokter->spesialisasi}).");
@@ -286,8 +304,36 @@ class AntreanController extends Controller
                 'keluhan_awal' => $validated['keluhan_awal'] ?? null,
             ]);
 
-            return ['nomor' => $nomorBerikutnya, 'hewan' => $hewan->nama_hewan, 'dokter' => $dokter->nama_dokter, 'kategori' => $dokter->spesialisasi];
+            $pemilikObj = Pemilik::find($pemilikId);
+
+            return [
+                'nomor' => $nomorBerikutnya,
+                'hewan' => $hewan->nama_hewan,
+                'jenis' => "{$hewan->jenis_hewan} ({$hewan->ras})",
+                'pemilik' => $pemilikObj?->nama_pemilik ?? '-',
+                'no_hp' => $pemilikObj?->no_hp ?? '-',
+                'dokter' => $dokter->nama_dokter,
+                'kategori' => $dokter->spesialisasi,
+                'jadwal' => $dokter->jadwal_praktik,
+                'keluhan' => $validated['keluhan_awal'] ?? null,
+            ];
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'nomor_antrean' => $result['nomor'],
+                'tanggal_kunjungan' => today()->translatedFormat('d M Y'),
+                'nama_pemilik' => $result['pemilik'],
+                'no_hp_pemilik' => $result['no_hp'],
+                'nama_hewan' => $result['hewan'],
+                'jenis_hewan' => $result['jenis'],
+                'dokter_nama' => $result['dokter'],
+                'dokter_spesialisasi' => $result['kategori'],
+                'dokter_jadwal' => $result['jadwal'],
+                'keluhan_awal' => $result['keluhan'],
+                'redirect_url' => route('resepsionis.antreans.index'),
+            ]);
+        }
 
         return redirect()->route('resepsionis.antreans.index')
             ->with('success', "Pasien {$result['hewan']} masuk Antrean #{$result['nomor']} → otomatis diarahkan ke {$result['dokter']} ({$result['kategori']}).");
