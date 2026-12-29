@@ -306,4 +306,34 @@ class AnggotaNuguaTest extends TestCase
 
         $this->travelBack();
     }
+
+    public function test_admin_dinonaktifkan_di_luar_hari_jam_kerja(): void
+    {
+        $this->seed();
+
+        $admin = \App\Models\Admin::where('username', 'admin')->firstOrFail();
+
+        // Di luar jam kerja (Selasa pukul 19:00) -> semua sistem admin nonaktif
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 19:00:00'));
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.laporan.index'))
+            ->assertStatus(403)
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.dokters.index'))
+            ->assertStatus(403)
+            ->assertSee('Di Luar Hari / Jam Kerja');
+
+        // Di dalam jam kerja (Selasa pukul 10:00) -> normal
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 10:00:00'));
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.laporan.index'))
+            ->assertOk()
+            ->assertDontSee('Di Luar Hari / Jam Kerja');
+
+        $this->travelBack();
+    }
 }

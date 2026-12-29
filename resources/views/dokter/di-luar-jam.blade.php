@@ -12,7 +12,7 @@
     <div class="flex-1 flex flex-col min-w-0">
         @include('dokter.partials.navbar', ['pageTitle' => $pageTitle ?? 'Akses Dibatasi'])
 
-        <main class="flex-1 p-6 lg:p-8 max-w-4xl w-full flex items-center justify-center">
+        <main class="flex-1 p-6 lg:p-8 w-full flex items-center justify-center">
             <div class="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center space-y-5">
                 <div class="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center mx-auto">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

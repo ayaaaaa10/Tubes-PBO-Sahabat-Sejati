@@ -15,6 +15,19 @@ class RoleMiddleware
             if (Auth::guard($role)->check()) {
                 Auth::shouldUse($role);
 
+                if ($role === 'admin') {
+                    $admin = Auth::guard('admin')->user();
+                    if ($admin && ! $admin->isDalamJamKerja()) {
+                        if ($request->expectsJson()) {
+                            return response()->json([
+                                'message' => 'Di luar hari/jam kerja. Seluruh sistem Admin dinonaktifkan.',
+                            ], 403);
+                        }
+
+                        return response()->view('admin.di-luar-jam', ['admin' => $admin], 403);
+                    }
+                }
+
                 return $next($request);
             }
         }
