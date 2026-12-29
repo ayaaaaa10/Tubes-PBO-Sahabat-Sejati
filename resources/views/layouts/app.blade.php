@@ -19,7 +19,7 @@
         }
 
         $roleTitle = match ($role) {
-            'admin' => 'Portal Admin Klinik',
+            'admin' => 'Portal Admin',
             'resepsionis' => 'Portal Resepsionis',
             'dokter' => 'Portal Dokter Hewan',
             'kasir' => 'Portal Kasir Klinik',
@@ -27,18 +27,6 @@
         };
 
         $menus = match ($role) {
-            'admin' => [
-                ['label' => 'Laporan Kunjungan & Pendapatan', 'route' => 'admin.laporan.index', 'pattern' => 'admin.laporan.*'],
-                ['label' => 'Permintaan Jadwal Dokter', 'route' => 'admin.permintaan-jadwal.index', 'pattern' => 'admin.permintaan-jadwal.*'],
-                ['label' => 'Kelola Pemeriksaan', 'route' => 'admin.pemeriksaan.index', 'pattern' => 'admin.pemeriksaan.*'],
-                ['label' => 'Kelola Pembayaran', 'route' => 'admin.pembayaran.index', 'pattern' => 'admin.pembayaran.*'],
-                ['label' => 'Kelola Admin', 'route' => 'admin.admins.index', 'pattern' => 'admin.admins.*'],
-                ['label' => 'Kelola Dokter', 'route' => 'admin.dokters.index', 'pattern' => 'admin.dokters.*'],
-                ['label' => 'Kelola Resepsionis', 'route' => 'admin.resepsionis.index', 'pattern' => 'admin.resepsionis.*'],
-                ['label' => 'Kelola Kasir', 'route' => 'admin.kasirs.index', 'pattern' => 'admin.kasirs.*'],
-                ['label' => 'Kelola Pemilik & Hewan', 'route' => 'admin.pemiliks.index', 'pattern' => 'admin.pemiliks.*'],
-                ['label' => 'Kelola Antrean', 'route' => 'admin.antreans.index', 'pattern' => 'admin.antreans.*'],
-            ],
             'resepsionis' => [
                 ['label' => 'Data Pemilik', 'route' => 'resepsionis.pemiliks.index', 'pattern' => 'resepsionis.pemiliks.*'],
                 ['label' => 'Data Hewan', 'route' => 'resepsionis.hewans.index', 'pattern' => 'resepsionis.hewans.*'],
@@ -54,54 +42,58 @@
         };
     @endphp
 
-    <aside class="w-64 shrink-0 bg-white border-r border-[#E2E8F0] flex flex-col justify-between min-h-screen">
-        <div>
-            <div class="p-5 border-b border-[#E2E8F0]">
-                <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/logo-sahabat-sejati.jpg') }}" alt="Logo Klinik Hewan Sahabat Sejati" class="w-9 h-9 rounded-lg border border-[#E2E8F0] object-cover shrink-0 bg-white">
-                    <div>
-                        <h1 class="font-display text-sm font-bold text-[#0F172A] leading-tight">Sahabat Sejati</h1>
-                        <p class="text-[11px] text-[#64748B]">{{ $roleTitle }}</p>
-                    </div>
-                </div>
-
-                @if ($pegawai)
-                    <div class="mt-4 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-md bg-[#EFF6FF] text-[#1D4ED8] font-display font-bold text-xs flex items-center justify-center shrink-0">
-                                {{ strtoupper(substr($pegawai->getNama(), 0, 2)) }}
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-xs font-semibold text-[#0F172A] truncate">{{ $pegawai->getNama() }}</div>
-                                <div class="text-[11px] text-[#64748B] truncate">{{ $pegawai->tampilInfo() }}</div>
-                            </div>
+    @if ($role === 'admin')
+        @include('admin.partials.sidebar')
+    @else
+        <aside class="w-64 shrink-0 bg-white border-r border-[#E2E8F0] flex flex-col justify-between min-h-screen">
+            <div>
+                <div class="p-5 border-b border-[#E2E8F0]">
+                    <div class="flex items-center gap-2.5">
+                        <img src="{{ asset('images/logo-sahabat-sejati.jpg') }}" alt="Logo Klinik Hewan Sahabat Sejati" class="w-9 h-9 rounded-lg border border-[#E2E8F0] object-cover shrink-0 bg-white">
+                        <div>
+                            <h1 class="font-display text-sm font-bold text-[#0F172A] leading-tight">Sahabat Sejati</h1>
+                            <p class="text-[11px] text-[#64748B]">{{ $roleTitle }}</p>
                         </div>
                     </div>
-                @endif
+
+                    @if ($pegawai)
+                        <div class="mt-4 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-md bg-[#EFF6FF] text-[#1D4ED8] font-display font-bold text-xs flex items-center justify-center shrink-0">
+                                    {{ strtoupper(substr($pegawai->getNama(), 0, 2)) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-[#0F172A] truncate">{{ $pegawai->getNama() }}</div>
+                                    <div class="text-[11px] text-[#64748B] truncate">{{ $pegawai->tampilInfo() }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <nav class="p-3 space-y-1 text-sm" aria-label="Navigasi utama">
+                    @foreach ($menus as $menu)
+                        @if (\Illuminate\Support\Facades\Route::has($menu['route']))
+                            <a href="{{ route($menu['route']) }}"
+                               class="block px-3 py-2 rounded-lg transition {{ request()->routeIs($menu['pattern']) ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold' : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}">
+                                {{ $menu['label'] }}
+                            </a>
+                        @else
+                            <span aria-disabled="true" class="block cursor-not-allowed rounded-lg px-3 py-2 text-sm text-[#94A3B8]">
+                                {{ $menu['label'] }}
+                            </span>
+                        @endif
+                    @endforeach
+                </nav>
             </div>
 
-            <nav class="p-3 space-y-1 text-sm" aria-label="Navigasi utama">
-                @foreach ($menus as $menu)
-                    @if (\Illuminate\Support\Facades\Route::has($menu['route']))
-                        <a href="{{ route($menu['route']) }}"
-                           class="block px-3 py-2 rounded-lg transition {{ request()->routeIs($menu['pattern']) ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold' : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}">
-                            {{ $menu['label'] }}
-                        </a>
-                    @else
-                        <span aria-disabled="true" class="block cursor-not-allowed rounded-lg px-3 py-2 text-sm text-[#94A3B8]">
-                            {{ $menu['label'] }}
-                        </span>
-                    @endif
-                @endforeach
-            </nav>
-        </div>
+            <div class="p-4 border-t border-[#E2E8F0] text-xs text-[#94A3B8]">
+                Klinik Hewan Sahabat Sejati
+            </div>
+        </aside>
+    @endif
 
-        <div class="p-4 border-t border-[#E2E8F0] text-xs text-[#94A3B8]">
-            Klinik Hewan Sahabat Sejati
-        </div>
-    </aside>
-
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="flex-1 flex flex-col min-w-0">
         <header class="sticky top-0 z-20 bg-white border-b border-[#E2E8F0] px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
             <div class="flex items-center gap-2 text-sm min-w-0">
                 <span class="text-[#64748B] hidden sm:inline">{{ $roleTitle }}</span>

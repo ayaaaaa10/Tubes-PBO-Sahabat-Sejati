@@ -5,6 +5,8 @@
         </a>
     </div>
 
+    <div id="ajax-master-notice" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700"></div>
+
     <div class="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
         <table class="w-full text-left text-sm">
             <thead class="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0] text-xs uppercase">
@@ -17,7 +19,7 @@
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
                 @forelse ($records as $record)
-                    <tr class="hover:bg-[#F8FAFC]">
+                    <tr class="hover:bg-[#F8FAFC] transition-opacity">
                         @foreach ($columns as $column)
                             <td class="px-4 py-3 text-[#0F172A]">{{ $record->{$column['name']} }}</td>
                         @endforeach
@@ -26,11 +28,11 @@
                                class="inline-flex items-center px-2.5 py-1 rounded-md border border-[#CBD5E1] bg-white text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">
                                 Edit
                             </a>
-                            <form method="POST" action="{{ route($resource.'.destroy', $record->{$idField}) }}" class="ml-1.5 inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                            <form method="POST" action="{{ route($resource.'.destroy', $record->{$idField}) }}" data-ajax-delete class="ml-1.5 inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
-                                        class="inline-flex items-center px-2.5 py-1 rounded-md border border-red-200 bg-white text-red-600 hover:bg-red-50 text-xs font-medium transition">
+                                        class="inline-flex items-center px-2.5 py-1 rounded-md border border-red-200 bg-white text-red-600 hover:bg-red-50 text-xs font-medium transition cursor-pointer">
                                     Hapus
                                 </button>
                             </form>
@@ -46,3 +48,44 @@
     </div>
 
     {{ $records->links() }}
+
+    <script>
+    (function () {
+        document.querySelectorAll('form[data-ajax-delete]').forEach(function (form) {
+            if (form.dataset.bound) return;
+            form.dataset.bound = '1';
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (!confirm('Yakin ingin menghapus data ini?')) return;
+
+                const row = form.closest('tr');
+                if (row) row.style.opacity = '0.45';
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    });
+
+                    if (res.ok) {
+                        if (row) row.remove();
+                        const notice = document.getElementById('ajax-master-notice');
+                        if (notice) {
+                            notice.textContent = 'Data berhasil dihapus.';
+                            notice.classList.remove('hidden');
+                        }
+                    } else {
+                        if (row) row.style.opacity = '1';
+                        form.submit();
+                    }
+                } catch (err) {
+                    if (row) row.style.opacity = '1';
+                    form.submit();
+                }
+            });
+        });
+    })();
+    </script>
