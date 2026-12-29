@@ -13,7 +13,7 @@ use App\Http\Controllers\Dokter\PemeriksaanController as DokterPemeriksaanContro
 use App\Http\Controllers\Kasir\PembayaranController as KasirPembayaranController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', [AuthController::class, 'showLogin']);
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
