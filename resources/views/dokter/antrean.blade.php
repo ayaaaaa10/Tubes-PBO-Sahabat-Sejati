@@ -105,6 +105,11 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                            <button type="button"
+                                                    onclick='bukaModalKeluhan(@json($item->nomor_antrean), @json($item->nama_hewan), @json($item->nama_pemilik), @json($item->keluhan_awal ?? ""), @json(route("dokter.pemeriksaan.create", $item->id_antrean)))'
+                                                    class="inline-block px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-medium text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap cursor-pointer">
+                                                Lihat Keluhan
+                                            </button>
                                             <a href="{{ route('dokter.riwayat.hewan', $item->id_hewan) }}"
                                                class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap">
                                                 Riwayat
@@ -171,12 +176,15 @@
 
                 <aside class="lg:col-span-4">
                     <div class="bg-white border border-[#E2E8F0] rounded-xl p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-display font-semibold text-sm text-[#0F172A]">Dokter Bertugas Hari Ini</h3>
-                            <a href="{{ route('dokter.jadwal.index') }}" class="text-xs font-medium text-[#1D4ED8] hover:underline">Lihat Jadwal</a>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-display font-semibold text-sm text-[#0F172A]">Dokter Aktif Bidang Ini</h3>
+                                <p class="text-[11px] text-[#64748B]">{{ $dokter->spesialisasi }}</p>
+                            </div>
+                            <a href="{{ route('dokter.jadwal.index') }}" class="text-xs font-medium text-[#1D4ED8] hover:underline shrink-0">Lihat Jadwal</a>
                         </div>
                         <div class="space-y-3">
-                            @foreach ($rekanDokter as $rekan)
+                            @forelse ($rekanDokter as $rekan)
                                 <div class="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="font-medium text-sm text-[#0F172A] truncate">
@@ -190,14 +198,38 @@
                                         </span>
                                     </div>
                                     <div class="text-xs text-[#64748B] mt-0.5">{{ $rekan->spesialisasi }}</div>
-                                    <div class="text-[11px] text-[#64748B] mt-1">{{ $rekan->jadwal_praktik }}</div>
+                                    <div class="text-[11px] text-[#1D4ED8] font-medium mt-1">{{ $rekan->jadwal_praktik }}</div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="text-xs text-[#64748B] py-2">Tidak ada dokter lain yang sedang praktik di bidang ini.</p>
+                            @endforelse
                         </div>
                     </div>
                 </aside>
             </div>
         </main>
+    </div>
+
+    {{-- Modal Lihat Keluhan Pasien --}}
+    <div id="modal-keluhan" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span id="mk-nomor" class="inline-block px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold tabular-nums"></span>
+                    <h4 id="mk-hewan" class="font-display text-base font-bold text-[#0F172A] mt-1"></h4>
+                    <p id="mk-pemilik" class="text-xs text-[#64748B]"></p>
+                </div>
+                <button type="button" onclick="tutupModalKeluhan()" class="text-[#64748B] hover:text-[#0F172A] text-sm font-semibold px-2 py-1 cursor-pointer">✕</button>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] mb-1">Keluhan Awal dari Resepsionis</div>
+                <p id="mk-isi" class="text-sm text-[#0F172A] leading-relaxed"></p>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="tutupModalKeluhan()" class="px-3.5 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-medium text-[#0F172A] cursor-pointer">Tutup</button>
+                <a id="mk-periksa-link" href="#" class="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">Periksa Pasien</a>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -276,6 +308,11 @@
                             </td>
                             <td class="px-4 py-3.5">${badgeHtml}</td>
                             <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                <button type="button"
+                                        onclick='bukaModalKeluhan(${JSON.stringify(item.nomor_antrean)}, ${JSON.stringify(item.nama_hewan)}, ${JSON.stringify(item.nama_pemilik)}, ${JSON.stringify(item.keluhan_awal || "")}, ${JSON.stringify("/dokter/pemeriksaan/" + item.id_antrean + "/create")})'
+                                        class="inline-block px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-medium text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap cursor-pointer">
+                                    Lihat Keluhan
+                                </button>
                                 <a href="/dokter/hewan/${item.id_hewan}/riwayat" class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap">Riwayat</a>
                                 <a href="/dokter/pemeriksaan/${item.id_antrean}/create" class="inline-block px-3 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium whitespace-nowrap">${btnLabel}</a>
                             </td>
@@ -284,6 +321,23 @@
                 }).join('');
             }
         }
+
+        function bukaModalKeluhan(nomor, hewan, pemilik, keluhan, periksaUrl) {
+            document.getElementById('mk-nomor').textContent = `Antrean #${nomor}`;
+            document.getElementById('mk-hewan').textContent = hewan;
+            document.getElementById('mk-pemilik').textContent = `Pemilik: ${pemilik}`;
+            document.getElementById('mk-isi').textContent = keluhan && keluhan.trim() ? keluhan : 'Belum ada catatan keluhan awal dari resepsionis.';
+            document.getElementById('mk-periksa-link').href = periksaUrl;
+            document.getElementById('modal-keluhan').classList.remove('hidden');
+        }
+
+        function tutupModalKeluhan() {
+            document.getElementById('modal-keluhan').classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') tutupModalKeluhan();
+        });
 
         function esc(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

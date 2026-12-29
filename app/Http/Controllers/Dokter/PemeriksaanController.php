@@ -135,10 +135,13 @@ class PemeriksaanController extends Controller
                     ->whereDate('antreans.tanggal_kunjungan', today()->toDateString())
                     ->whereIn('antreans.status', ['menunggu', 'diperiksa']);
             })
+            ->where('dokters.spesialisasi', $dokter->spesialisasi)
             ->select('dokters.id_dokter', 'dokters.nama_dokter', 'dokters.spesialisasi', 'dokters.jadwal_praktik', DB::raw('COUNT(antreans.id_antrean) as antrean_aktif'))
             ->groupBy('dokters.id_dokter', 'dokters.nama_dokter', 'dokters.spesialisasi', 'dokters.jadwal_praktik')
             ->orderBy('dokters.id_dokter')
-            ->get();
+            ->get()
+            ->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())
+            ->values();
 
         return view('dokter.antrean', [
             'dokter' => $dokter,
