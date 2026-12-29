@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dokter;
 use App\Models\PermintaanJadwal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -11,13 +12,38 @@ use Illuminate\View\View;
 
 class PermintaanJadwalController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $permintaans = PermintaanJadwal::with('dokter')
-            ->orderByDesc('id_permintaan')
-            ->get();
+        $status = $request->query('status', '');
+        $dokterId = $request->query('id_dokter', '');
+        $search = trim((string) $request->query('q', ''));
 
-        return view('admin.permintaan-jadwal.index', compact('permintaans'));
+        $query = PermintaanJadwal::with('dokter')->orderByDesc('id_permintaan');
+
+        if (in_array($status, ['menunggu', 'disetujui', 'ditolak'], true)) {
+            $query->where('status', $status);
+        }
+
+        if ($dokterId !== '') {
+            $query->where('id_dokter', (int) $dokterId);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('jadwal_baru', 'like', "%{$search}%")
+                    ->orWhere('jadwal_lama', 'like', "%{$search}%")
+                    ->orWhere('alasan', 'like', "%{$search}%")
+                    ->orWhereHas('dokter', fn ($d) => $d->where('nama_dokter', 'like', "%{$search}%"));
+            });
+        }
+
+        return view('admin.permintaan-jadwal.index', [
+            'permintaans' => $query->get(),
+            'dokters' => Dokter::orderBy('nama_dokter')->get(['id_dokter', 'nama_dokter']),
+            'status' => $status,
+            'dokterId' => $dokterId,
+            'search' => $search,
+        ]);
     }
 
     public function setujui(Request $request, PermintaanJadwal $permintaan): RedirectResponse|JsonResponse
