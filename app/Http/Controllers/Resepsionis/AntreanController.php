@@ -6,68 +6,232 @@ use App\Http\Controllers\Controller;
 use App\Models\Antrean;
 use App\Models\Dokter;
 use App\Models\Hewan;
+use App\Models\Pemilik;
 use App\Models\Resepsionis;
+use App\Services\AntreanAllocator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AntreanController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $statusFilter = $request->query('status');
+        $dokterFilter = $request->query('id_dokter');
+        $search = trim((string) $request->query('q', ''));
         $tanggalHariIni = today()->toDateString();
 
-        $antreans = Antrean::with(['hewan.pemilik', 'dokter', 'resepsionis'])
+        $allToday = Antrean::with(['hewan.pemilik', 'dokter', 'resepsionis'])
             ->whereDate('tanggal_kunjungan', $tanggalHariIni)
-            ->when(
-                in_array($statusFilter, ['menunggu', 'diperiksa', 'selesai'], true),
-                fn ($query) => $query->where('status', $statusFilter)
-            )
             ->orderBy('nomor_antrean')
             ->get();
 
-        return view('resepsionis.antreans.index', compact('antreans', 'statusFilter'));
+        $totalAntreanHariIni = $allToday->count();
+        $kepadatan = match (true) {
+            $totalAntreanHariIni < 10 => [
+                'level' => 'sedikit',
+                'label' => 'Antrean Sedikit',
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (< 10). Waktu tunggu relatif cepat.",
+                'classes' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                'badge' => 'bg-emerald-100 text-emerald-800',
+            ],
+            $totalAntreanHariIni < 20 => [
+                'level' => 'sedang',
+                'label' => 'Antrean Sedang',
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (10–19). Klinik dalam kondisi cukup ramai.",
+                'classes' => 'bg-amber-50 border-amber-200 text-amber-800',
+                'badge' => 'bg-amber-100 text-amber-800',
+            ],
+            default => [
+                'level' => 'penuh',
+                'label' => 'Antrean Penuh',
+                'desc' => "Terdapat {$totalAntreanHariIni} antrean hari ini (≥ 20). Antrean sudah penuh, informasikan perkiraan waktu tunggu ke pemilik.",
+                'classes' => 'bg-red-50 border-red-200 text-red-800',
+                'badge' => 'bg-red-100 text-red-800',
+            ],
+        };
+
+        $dokters = Dokter::orderBy('id_dokter')->get();
+        $rekapDokter = $dokters->map(function (Dokter $d) use ($allToday) {
+            $milikDokter = $allToday->where('id_dokter', $d->id_dokter);
+            $sedang = $milikDokter->firstWhere('status', 'diperiksa');
+            $berikutnya = $milikDokter->firstWhere('status', 'menunggu');
+
+            return [
+                'dokter' => $d,
+                'menunggu' => $milikDokter->where('status', 'menunggu')->count(),
+                'diperiksa' => $milikDokter->where('status', 'diperiksa')->count(),
+                'selesai' => $milikDokter->where('status', 'selesai')->count(),
+                'sedang_nomor' => $sedang?->nomor_antrean,
+                'sedang_hewan' => $sedang?->hewan?->nama_hewan,
+                'berikutnya_nomor' => $berikutnya?->nomor_antrean,
+            ];
+        });
+
+        $antreans = $allToday
+            ->when(
+                in_array($statusFilter, ['menunggu', 'diperiksa', 'selesai'], true),
+                fn ($col) => $col->where('status', $statusFilter)
+            )
+            ->when(
+                $dokterFilter !== null && $dokterFilter !== '',
+                fn ($col) => $col->where('id_dokter', (int) $dokterFilter)
+            )
+            ->when($search !== '', function ($col) use ($search) {
+                $q = mb_strtolower($search);
+
+                return $col->filter(function (Antrean $a) use ($q): bool {
+                    return str_contains(mb_strtolower((string) $a->hewan?->nama_hewan), $q)
+                        || str_contains(mb_strtolower((string) $a->hewan?->pemilik?->nama_pemilik), $q)
+                        || str_contains(mb_strtolower((string) $a->dokter?->nama_dokter), $q);
+                });
+            })
+            ->values();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'total_hari_ini' => $totalAntreanHariIni,
+                'kepadatan' => $kepadatan,
+                'antreans' => $antreans,
+            ]);
+        }
+
+        return view('resepsionis.antreans.index', compact(
+            'antreans',
+            'statusFilter',
+            'dokterFilter',
+            'search',
+            'totalAntreanHariIni',
+            'kepadatan',
+            'rekapDokter',
+            'dokters'
+        ));
     }
 
     public function create(): View
     {
+        $pemiliks = Pemilik::orderBy('nama_pemilik')->get();
         $hewans = Hewan::with('pemilik')->orderBy('nama_hewan')->get();
         $dokters = Dokter::orderBy('nama_dokter')->get();
         $resepsionisList = Resepsionis::orderBy('nama_resepsionis')->get();
 
-        return view('resepsionis.antreans.create', compact('hewans', 'dokters', 'resepsionisList'));
+        return view('resepsionis.antreans.create', compact('pemiliks', 'hewans', 'dokters', 'resepsionisList'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'id_hewan' => ['required', 'exists:hewans,id_hewan'],
-            'id_dokter' => ['required', 'exists:dokters,id_dokter'],
-            'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
-        ]);
-
         $tanggalHariIni = today()->toDateString();
-        $nomorBerikutnya = (int) (Antrean::whereDate('tanggal_kunjungan', $tanggalHariIni)
-            ->max('nomor_antrean') ?? 0) + 1;
+        $mode = $request->input('mode', $request->filled('id_hewan') ? 'lama' : 'baru');
+
+        if ($mode === 'lama' || ($request->filled('id_hewan') && ! $request->filled('nama_hewan'))) {
+            $validated = $request->validate([
+                'id_hewan' => ['required', 'exists:hewans,id_hewan'],
+                'id_dokter' => ['required'],
+                'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
+            ]);
+
+            $dokterId = $validated['id_dokter'] === 'auto'
+                ? (new AntreanAllocator())->pilihDokterTersedikit()->getId()
+                : (int) $validated['id_dokter'];
+
+            if (! Dokter::where('id_dokter', $dokterId)->exists()) {
+                return back()->withErrors(['id_dokter' => 'Dokter tidak valid.'])->withInput();
+            }
+
+            $nomorBerikutnya = (int) (Antrean::whereDate('tanggal_kunjungan', $tanggalHariIni)
+                ->max('nomor_antrean') ?? 0) + 1;
+
+            $idResepsionis = Auth::guard('resepsionis')->check()
+                ? Auth::guard('resepsionis')->id()
+                : ($validated['id_resepsionis'] ?? null);
+
+            Antrean::create([
+                'id_hewan' => $validated['id_hewan'],
+                'id_dokter' => $dokterId,
+                'id_resepsionis' => $idResepsionis,
+                'nomor_antrean' => $nomorBerikutnya,
+                'tanggal_kunjungan' => $tanggalHariIni,
+                'status' => 'menunggu',
+            ]);
+
+            return redirect()->route('resepsionis.antreans.index')
+                ->with('success', "Antrean #{$nomorBerikutnya} berhasil didaftarkan.");
+        }
+
+        // Mode Terpadu: Pemilik (baru / pilih yang ada) + Hewan Baru + langsung masuk Antrean
+        $pakaiPemilikLama = $request->filled('id_pemilik_lama');
+        $rules = [
+            'id_pemilik_lama' => ['nullable', 'exists:pemiliks,id_pemilik'],
+            'nama_hewan' => ['required', 'string', 'max:255'],
+            'jenis_hewan' => ['required', 'string', 'max:255'],
+            'ras' => ['required', 'string', 'max:255'],
+            'umur' => ['required', 'integer', 'min:0'],
+            'jenis_kelamin' => ['required', Rule::in(['Jantan', 'Betina'])],
+            'berat_badan' => ['required', 'numeric', 'min:0.1'],
+            'id_dokter' => ['required'],
+            'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
+        ];
+
+        if (! $pakaiPemilikLama) {
+            $rules['nama_pemilik'] = ['required', 'string', 'max:255'];
+            $rules['no_hp'] = ['required', 'string', 'max:20'];
+            $rules['alamat'] = ['required', 'string'];
+        }
+
+        $validated = $request->validate($rules);
 
         $idResepsionis = Auth::guard('resepsionis')->check()
             ? Auth::guard('resepsionis')->id()
             : ($validated['id_resepsionis'] ?? null);
 
-        Antrean::create([
-            'id_hewan' => $validated['id_hewan'],
-            'id_dokter' => $validated['id_dokter'],
-            'id_resepsionis' => $idResepsionis,
-            'nomor_antrean' => $nomorBerikutnya,
-            'tanggal_kunjungan' => $tanggalHariIni,
-            'status' => 'menunggu',
-        ]);
+        $result = DB::transaction(function () use ($validated, $pakaiPemilikLama, $tanggalHariIni, $idResepsionis): array {
+            if ($pakaiPemilikLama) {
+                $pemilikId = (int) $validated['id_pemilik_lama'];
+            } else {
+                $pemilik = Pemilik::create([
+                    'nama_pemilik' => $validated['nama_pemilik'],
+                    'no_hp' => $validated['no_hp'],
+                    'alamat' => $validated['alamat'],
+                ]);
+                $pemilikId = $pemilik->id_pemilik;
+            }
 
-        return to_route('resepsionis.antreans.index')
-            ->with('success', "Antrean #{$nomorBerikutnya} berhasil didaftarkan.");
+            $hewan = Hewan::create([
+                'id_pemilik' => $pemilikId,
+                'nama_hewan' => $validated['nama_hewan'],
+                'jenis_hewan' => $validated['jenis_hewan'],
+                'ras' => $validated['ras'],
+                'umur' => $validated['umur'],
+                'jenis_kelamin' => $validated['jenis_kelamin'],
+                'berat_badan' => $validated['berat_badan'],
+            ]);
+
+            $dokter = $validated['id_dokter'] === 'auto'
+                ? (new AntreanAllocator())->pilihDokterTersedikit()
+                : Dokter::findOrFail((int) $validated['id_dokter']);
+
+            $nomorBerikutnya = (int) (Antrean::whereDate('tanggal_kunjungan', $tanggalHariIni)
+                ->max('nomor_antrean') ?? 0) + 1;
+
+            Antrean::create([
+                'id_hewan' => $hewan->id_hewan,
+                'id_dokter' => $dokter->getId(),
+                'id_resepsionis' => $idResepsionis,
+                'nomor_antrean' => $nomorBerikutnya,
+                'tanggal_kunjungan' => $tanggalHariIni,
+                'status' => 'menunggu',
+            ]);
+
+            return ['nomor' => $nomorBerikutnya, 'hewan' => $hewan->nama_hewan, 'dokter' => $dokter->nama_dokter];
+        });
+
+        return redirect()->route('resepsionis.antreans.index')
+            ->with('success', "Pasien {$result['hewan']} berhasil didaftarkan dan langsung masuk Antrean #{$result['nomor']} ({$result['dokter']}).");
     }
 
     public function updateStatus(Request $request, Antrean $antrean): RedirectResponse
@@ -76,16 +240,8 @@ class AntreanController extends Controller
             'status' => ['required', Rule::in(['menunggu', 'diperiksa', 'selesai'])],
         ]);
 
-        $antrean->ubahStatus($validated['status']);
+        $antrean->update(['status' => $validated['status']]);
 
-        return back()->with('success', "Status antrean #{$antrean->nomor_antrean} diperbarui menjadi {$validated['status']}.");
-    }
-
-    public function destroy(Antrean $antrean): RedirectResponse
-    {
-        $antrean->delete();
-
-        return to_route('resepsionis.antreans.index')
-            ->with('success', 'Data antrean berhasil dihapus.');
+        return back()->with('success', "Status antrean #{$antrean->nomor_antrean} diperbarui.");
     }
 }

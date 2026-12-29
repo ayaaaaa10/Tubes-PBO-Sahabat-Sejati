@@ -346,4 +346,74 @@ class AnggotaNuguaTest extends TestCase
 
         $this->travelBack();
     }
+
+    public function test_resepsionis_pendaftaran_terpadu_dan_alert_kepadatan_antrean(): void
+    {
+        $this->seed();
+
+        $resepsionis = \App\Models\Resepsionis::where('username', 'resepsionis1')->firstOrFail();
+
+        // 1. Pendaftaran terpadu 1 form (Pemilik + Hewan + Antrean sekaligus)
+        $this->actingAs($resepsionis, 'resepsionis')
+            ->post(route('resepsionis.antreans.store'), [
+                'mode' => 'baru',
+                'nama_pemilik' => 'Siti Aisyah',
+                'no_hp' => '081233445566',
+                'alamat' => 'Jl. Asia Afrika No. 5',
+                'nama_hewan' => 'Boba',
+                'jenis_hewan' => 'Kucing',
+                'ras' => 'Scottish Fold',
+                'umur' => 1,
+                'jenis_kelamin' => 'Betina',
+                'berat_badan' => 3.2,
+                'id_dokter' => 'auto',
+            ])
+            ->assertRedirect(route('resepsionis.antreans.index'));
+
+        $this->assertDatabaseHas('pemiliks', ['nama_pemilik' => 'Siti Aisyah']);
+        $this->assertDatabaseHas('hewans', ['nama_hewan' => 'Boba']);
+        $hewan = \App\Models\Hewan::where('nama_hewan', 'Boba')->firstOrFail();
+        $this->assertDatabaseHas('antreans', ['id_hewan' => $hewan->id_hewan, 'status' => 'menunggu']);
+
+        // Total saat ini < 10 -> Antrean Sedikit
+        $this->actingAs($resepsionis, 'resepsionis')
+            ->get(route('resepsionis.antreans.index'))
+            ->assertOk()
+            ->assertSee('Antrean Sedikit');
+
+        // Tambah hingga 15 antrean hari ini -> Antrean Sedang
+        $currentCount = \App\Models\Antrean::whereDate('tanggal_kunjungan', today()->toDateString())->count();
+        for ($i = $currentCount + 1; $i <= 15; $i++) {
+            \App\Models\Antrean::create([
+                'id_hewan' => $hewan->id_hewan,
+                'id_dokter' => 1,
+                'id_resepsionis' => $resepsionis->id_resepsionis,
+                'nomor_antrean' => $i,
+                'tanggal_kunjungan' => today()->toDateString(),
+                'status' => 'menunggu',
+            ]);
+        }
+
+        $this->actingAs($resepsionis, 'resepsionis')
+            ->get(route('resepsionis.antreans.index'))
+            ->assertOk()
+            ->assertSee('Antrean Sedang');
+
+        // Tambah hingga 20 antrean hari ini -> Antrean Penuh
+        for ($i = 16; $i <= 20; $i++) {
+            \App\Models\Antrean::create([
+                'id_hewan' => $hewan->id_hewan,
+                'id_dokter' => 1,
+                'id_resepsionis' => $resepsionis->id_resepsionis,
+                'nomor_antrean' => $i,
+                'tanggal_kunjungan' => today()->toDateString(),
+                'status' => 'menunggu',
+            ]);
+        }
+
+        $this->actingAs($resepsionis, 'resepsionis')
+            ->get(route('resepsionis.antreans.index'))
+            ->assertOk()
+            ->assertSee('Antrean Penuh');
+    }
 }

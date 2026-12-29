@@ -1,36 +1,94 @@
 @extends('layouts.app')
 
 @section('title', 'Antrean Harian')
-@section('heading', 'Antrean Harian')
+@section('heading', 'Antrean Harian & Pantau Antrean')
 
 @section('content')
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h3 class="text-lg font-semibold text-[#0F172A]">Antrean Kunjungan Hari Ini</h3>
+            <h3 class="font-display text-lg font-bold text-[#0F172A]">Antrean Kunjungan Hari Ini</h3>
             <p class="text-sm text-[#64748B]">Tanggal: {{ today()->translatedFormat('d F Y') }}</p>
         </div>
         <a href="{{ route('resepsionis.antreans.create') }}"
-           class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-medium transition">
-            + Daftarkan Antrean
+           class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition">
+            + Pendaftaran Baru &amp; Masuk Antrean
         </a>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-        @php
-            $filters = [
-                null => 'Semua',
-                'menunggu' => 'Menunggu',
-                'diperiksa' => 'Diperiksa',
-                'selesai' => 'Selesai',
-            ];
-        @endphp
-        @foreach ($filters as $value =>$label)
-            <a href="{{ route('resepsionis.antreans.index', $value ? ['status' => $value] : []) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-medium border transition {{ $statusFilter ===$value ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]' }}">
-                {{ $label }}
-            </a>
+    {{-- Alert Status Kepadatan Antrean (<10 sedikit, 10-19 sedang, >=20 penuh) --}}
+    <div role="status" class="rounded-xl border px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 {{ $kepadatan['classes'] }}">
+        <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wide {{ $kepadatan['badge'] }}">
+                {{ $kepadatan['label'] }}
+            </span>
+            <span class="text-sm font-medium">{{ $kepadatan['desc'] }}</span>
+        </div>
+        <span class="text-xs font-semibold tabular-nums">Total: {{ $totalAntreanHariIni }} pasien</span>
+    </div>
+
+    {{-- Ringkasan Antrean per Dokter agar Resepsionis langsung bisa jawab pertanyaan pasien --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @foreach ($rekapDokter as $item)
+            <div class="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="font-display text-sm font-bold text-[#0F172A]">{{ $item['dokter']->nama_dokter }}</div>
+                        <div class="text-xs text-[#64748B]">{{ $item['dokter']->spesialisasi }} • {{ $item['dokter']->jadwal_praktik }}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold tabular-nums">
+                        {{ $item['menunggu'] }} menunggu
+                    </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#F1F5F9] text-xs">
+                    <div class="bg-[#F8FAFC] rounded-lg p-2">
+                        <div class="text-[#64748B]">Sedang Periksa</div>
+                        <div class="font-semibold text-[#0F172A] mt-0.5">
+                            {{ $item['sedang_nomor'] ? "#{$item['sedang_nomor']} ({$item['sedang_hewan']})" : 'Kosong' }}
+                        </div>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-lg p-2">
+                        <div class="text-[#64748B]">Antrean Berikut</div>
+                        <div class="font-semibold text-[#1D4ED8] mt-0.5">
+                            {{ $item['berikutnya_nomor'] ? "#{$item['berikutnya_nomor']}" : '-' }}
+                        </div>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-lg p-2">
+                        <div class="text-[#64748B]">Selesai Hari Ini</div>
+                        <div class="font-semibold text-emerald-700 mt-0.5 tabular-nums">{{ $item['selesai'] }} pasien</div>
+                    </div>
+                </div>
+            </div>
         @endforeach
     </div>
+
+    {{-- Filter Status, Dokter & Pencarian --}}
+    <form method="GET" action="{{ route('resepsionis.antreans.index') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-wrap items-end gap-3">
+        <div>
+            <label for="status" class="block text-xs font-medium text-[#475569] mb-1">Status</label>
+            <select id="status" name="status" class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]">
+                <option value="">Semua Status</option>
+                <option value="menunggu" @selected($statusFilter === 'menunggu')>Menunggu</option>
+                <option value="diperiksa" @selected($statusFilter === 'diperiksa')>Diperiksa</option>
+                <option value="selesai" @selected($statusFilter === 'selesai')>Selesai</option>
+            </select>
+        </div>
+        <div>
+            <label for="id_dokter" class="block text-xs font-medium text-[#475569] mb-1">Dokter</label>
+            <select id="id_dokter" name="id_dokter" class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]">
+                <option value="">Semua Dokter</option>
+                @foreach ($dokters as $d)
+                    <option value="{{ $d->id_dokter }}" @selected((string) $dokterFilter === (string) $d->id_dokter)>{{ $d->nama_dokter }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="flex-1 min-w-[180px]">
+            <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Hewan / Pemilik</label>
+            <input id="q" type="text" name="q" value="{{ $search }}" placeholder="Ketik nama hewan atau pemilik..."
+                   class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]">
+        </div>
+        <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">Filter</button>
+        <a href="{{ route('resepsionis.antreans.index') }}" class="px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-medium text-[#0F172A]">Reset</a>
+    </form>
 
     <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -57,17 +115,17 @@
                             };
                         @endphp
                         <tr class="hover:bg-[#F8FAFC]">
-                            <td class="px-5 py-3 font-bold text-[#0F172A]">#{{ $antrean->nomor_antrean }}</td>
+                            <td class="px-5 py-3 font-bold text-[#0F172A] tabular-nums">#{{ $antrean->nomor_antrean }}</td>
                             <td class="px-5 py-3 font-medium text-[#0F172A]">
                                 {{ $antrean->hewan->nama_hewan ?? '-' }}
-                                <span class="text-xs text-[#64748B] block">{{ $antrean->hewan->jenis_hewan ?? '' }}</span>
+                                <span class="text-xs text-[#64748B]">({{ $antrean->hewan->jenis_hewan ?? '-' }})</span>
                             </td>
                             <td class="px-5 py-3 text-[#475569]">{{ $antrean->hewan->pemilik->nama_pemilik ?? '-' }}</td>
                             <td class="px-5 py-3 text-[#475569]">{{ $antrean->dokter->nama_dokter ?? '-' }}</td>
                             <td class="px-5 py-3 text-[#475569]">{{ $antrean->resepsionis->nama_resepsionis ?? 'Admin' }}</td>
                             <td class="px-5 py-3">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize {{ $badgeClass }}">
-                                    {{ $antrean->status }}
+                                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium {{ $badgeClass }}">
+                                    {{ ucfirst($antrean->status) }}
                                 </span>
                             </td>
                             <td class="px-5 py-3 text-right">
@@ -75,11 +133,14 @@
                                     @csrf
                                     @method('PATCH')
                                     <select name="status" class="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs bg-white">
-                                        <option value="menunggu" @selected($antrean->status === 'menunggu')>Menunggu</option>
-                                        <option value="diperiksa" @selected($antrean->status === 'diperiksa')>Diperiksa</option>
-                                        <option value="selesai" @selected($antrean->status === 'selesai')>Selesai</option>
+                                        @foreach (['menunggu', 'diperiksa', 'selesai'] as $statusOption)
+                                            <option value="{{ $statusOption }}" @selected($antrean->status === $statusOption)>
+                                                {{ ucfirst($statusOption) }}
+                                            </option>
+                                        @endforeach
                                     </select>
-                                    <button type="submit" class="px-2.5 py-1 rounded-md bg-[#0F172A] hover:bg-[#334155] text-white text-xs font-medium transition">
+                                    <button type="submit"
+                                            class="px-2.5 py-1 rounded-md bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">
                                         Simpan
                                     </button>
                                 </form>
@@ -87,7 +148,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean hari ini.</td>
+                            <td colspan="7" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean pada filter ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
