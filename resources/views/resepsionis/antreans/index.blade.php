@@ -61,21 +61,27 @@
     <form method="GET" action="{{ route('resepsionis.antreans.index') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-wrap items-end gap-3">
         <div>
             <label for="status" class="block text-xs font-medium text-[#475569] mb-1">Status</label>
-            <select id="status" name="status" class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]">
-                <option value="">Semua Status</option>
-                <option value="menunggu" @selected($statusFilter === 'menunggu')>Menunggu</option>
-                <option value="diperiksa" @selected($statusFilter === 'diperiksa')>Diperiksa</option>
-                <option value="selesai" @selected($statusFilter === 'selesai')>Selesai</option>
-            </select>
+            <div class="relative">
+                <select id="status" name="status" class="appearance-none rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-8 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer">
+                    <option value="">Semua Status</option>
+                    <option value="menunggu" @selected($statusFilter === 'menunggu')>Menunggu</option>
+                    <option value="diperiksa" @selected($statusFilter === 'diperiksa')>Diperiksa</option>
+                    <option value="selesai" @selected($statusFilter === 'selesai')>Selesai</option>
+                </select>
+                <svg class="pointer-events-none absolute right-2.5 top-2.5 w-3.5 h-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
         </div>
         <div>
             <label for="id_dokter" class="block text-xs font-medium text-[#475569] mb-1">Dokter</label>
-            <select id="id_dokter" name="id_dokter" class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]">
-                <option value="">Semua Dokter</option>
-                @foreach ($dokters as $d)
-                    <option value="{{ $d->id_dokter }}" @selected((string) $dokterFilter === (string) $d->id_dokter)>{{ $d->nama_dokter }}</option>
-                @endforeach
-            </select>
+            <div class="relative">
+                <select id="id_dokter" name="id_dokter" class="appearance-none rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-8 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer">
+                    <option value="">Semua Dokter</option>
+                    @foreach ($dokters as $d)
+                        <option value="{{ $d->id_dokter }}" @selected((string) $dokterFilter === (string) $d->id_dokter)>{{ $d->nama_dokter }}</option>
+                    @endforeach
+                </select>
+                <svg class="pointer-events-none absolute right-2.5 top-2.5 w-3.5 h-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
         </div>
         <div class="flex-1 min-w-[180px]">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Hewan / Pemilik</label>
@@ -128,13 +134,16 @@
                                 <form method="POST" action="{{ route('resepsionis.antreans.status', $antrean) }}" class="inline-flex items-center gap-2">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="status" class="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs bg-white">
-                                        @foreach (['menunggu', 'diperiksa', 'selesai'] as $statusOption)
-                                            <option value="{{ $statusOption }}" @selected($antrean->status === $statusOption)>
-                                                {{ ucfirst($statusOption) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <div class="relative inline-flex items-center">
+                                        <select name="status" class="appearance-none rounded-md border border-[#CBD5E1] pl-2.5 pr-7 py-1 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer">
+                                            @foreach (['menunggu', 'diperiksa', 'selesai'] as $statusOption)
+                                                <option value="{{ $statusOption }}" @selected($antrean->status === $statusOption)>
+                                                    {{ ucfirst($statusOption) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <svg class="pointer-events-none absolute right-2 w-3 h-3 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                                    </div>
                                     <button type="submit"
                                             class="px-2.5 py-1 rounded-md bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">
                                         Simpan

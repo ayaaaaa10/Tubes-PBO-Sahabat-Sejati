@@ -20,6 +20,7 @@
     body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; background-color: #F8FAFC; color: #0F172A; }
     h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    select { -webkit-appearance: none; appearance: none; background-image: none; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;
