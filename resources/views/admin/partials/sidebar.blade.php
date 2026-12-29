@@ -26,6 +26,10 @@
         </div>
 
         <nav class="p-3 space-y-1 text-sm" aria-label="Navigasi utama">
+            <a href="{{ route('admin.dashboard') }}" data-ajax-nav data-pattern="admin.dashboard"
+               class="admin-nav-link block px-3 py-2 rounded-lg transition {{ request()->routeIs('admin.dashboard') ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold' : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}">
+                Dashboard
+            </a>
             <a href="{{ route('admin.laporan.index') }}" data-ajax-nav data-pattern="admin.laporan.*"
                class="admin-nav-link block px-3 py-2 rounded-lg transition {{ request()->routeIs('admin.laporan.*') ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold' : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}">
                 Laporan Kunjungan & Pendapatan

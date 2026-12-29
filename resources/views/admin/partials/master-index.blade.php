@@ -5,6 +5,21 @@
         </a>
     </div>
 
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div class="text-xs font-medium text-[#64748B]">Total {{ $title }}</div>
+            <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $records->total() }}</div>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div class="text-xs font-medium text-[#64748B]">Ditampilkan di Halaman Ini</div>
+            <div class="font-display text-2xl font-bold text-[#1D4ED8] mt-1 tabular-nums">{{ $records->count() }}</div>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div class="text-xs font-medium text-[#64748B]">Halaman Aktif</div>
+            <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $records->currentPage() }} / {{ $records->lastPage() }}</div>
+        </div>
+    </div>
+
     <div id="ajax-master-notice" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700"></div>
 
     <div class="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">

@@ -18,6 +18,21 @@
                 <p class="text-sm text-[#64748B] mt-0.5">Saring transaksi kasir berdasarkan tanggal, status bayar, metode pembayaran, atau nama hewan/kasir.</p>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Total Transaksi</div>
+                    <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $pembayarans->count() }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Total Nominal Lunas</div>
+                    <div class="font-display text-2xl font-bold text-[#1D4ED8] mt-1 tabular-nums">Rp {{ number_format((float) $pembayarans->where('status_bayar', 'lunas')->sum('total_biaya'), 0, ',', '.') }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Lunas / Belum Lunas</div>
+                    <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $pembayarans->where('status_bayar', 'lunas')->count() }} / {{ $pembayarans->where('status_bayar', 'belum_lunas')->count() }}</div>
+                </div>
+            </div>
+
             <form method="GET" action="{{ route('admin.pembayaran.index') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div>

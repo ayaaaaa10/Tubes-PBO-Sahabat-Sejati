@@ -40,6 +40,6 @@ class Admin extends PegawaiKlinik
 
     public function getDashboardRoute(): string
     {
-        return 'admin.dokters.index';
+        return 'admin.dashboard';
     }
 }

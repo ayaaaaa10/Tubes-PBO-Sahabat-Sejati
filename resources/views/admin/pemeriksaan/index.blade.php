@@ -18,6 +18,21 @@
                 <p class="text-sm text-[#64748B] mt-0.5">Pantau dan saring catatan pemeriksaan pasien berdasarkan tanggal, dokter, atau diagnosa.</p>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Total Pemeriksaan</div>
+                    <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $pemeriksaans->count() }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Pemeriksaan Hari Ini</div>
+                    <div class="font-display text-2xl font-bold text-[#1D4ED8] mt-1 tabular-nums">{{ $pemeriksaans->where('tanggal_periksa', today()->toDateString())->count() }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Dokter Menangani</div>
+                    <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $pemeriksaans->pluck('id_dokter')->unique()->count() }}</div>
+                </div>
+            </div>
+
             <form method="GET" action="{{ route('admin.pemeriksaan.index') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <div>
                     <label for="tanggal_awal" class="block text-xs font-medium text-[#475569] mb-1">Tanggal Awal</label>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\KasirController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
@@ -41,6 +42,7 @@ Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function
 });
 
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('admins', AdminController::class)->except(['show']);
     Route::resource('dokters', DokterController::class)->except(['show']);
     Route::resource('resepsionis', ResepsionisController::class)

@@ -18,6 +18,21 @@
                 <p class="text-sm text-[#64748B] mt-0.5">Setujui atau tolak usulan perubahan jadwal praktik dokter.</p>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Menunggu Persetujuan</div>
+                    <div class="font-display text-2xl font-bold text-[#1D4ED8] mt-1 tabular-nums">{{ $permintaans->where('status', 'menunggu')->count() }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Disetujui</div>
+                    <div class="font-display text-2xl font-bold text-emerald-700 mt-1 tabular-nums">{{ $permintaans->where('status', 'disetujui')->count() }}</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                    <div class="text-xs font-medium text-[#64748B]">Ditolak</div>
+                    <div class="font-display text-2xl font-bold text-[#0F172A] mt-1 tabular-nums">{{ $permintaans->where('status', 'ditolak')->count() }}</div>
+                </div>
+            </div>
+
             <form method="GET" action="{{ route('admin.permintaan-jadwal.index') }}" class="bg-white border border-[#E2E8F0] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                 <div>
                     <label for="id_dokter" class="block text-xs font-medium text-[#475569] mb-1">Dokter</label>
