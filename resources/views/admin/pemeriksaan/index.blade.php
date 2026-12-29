@@ -9,7 +9,10 @@
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('admin.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8 max-w-6xl">
+    <div class="flex-1 flex flex-col min-w-0">
+        @include('admin.partials.navbar', ['pageTitle' => 'Kelola Data Pemeriksaan'])
+
+        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full">
         <h2 class="font-display text-2xl font-bold text-slate-900 mb-6">Kelola Data Pemeriksaan</h2>
         <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <table class="w-full text-sm text-left">
@@ -34,5 +37,6 @@
             </table>
         </div>
     </main>
+    </div>
 </body>
 </html>

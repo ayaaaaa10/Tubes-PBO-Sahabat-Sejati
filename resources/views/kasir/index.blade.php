@@ -38,17 +38,37 @@
             </nav>
         </div>
 
-        <div class="p-4 border-t border-slate-200">
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-sm font-medium text-slate-700 transition">
-                    Keluar
-                </button>
-            </form>
+        <div class="p-4 border-t border-slate-200 text-xs text-slate-500">
+            <div class="font-medium text-slate-700">Klinik Hewan Sahabat Sejati</div>
+            <div class="mt-0.5">Portal Kasir</div>
         </div>
     </aside>
 
-    <main class="flex-1 p-6 lg:p-8 max-w-7xl">
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <h2 class="font-display text-lg font-bold text-slate-900 truncate">Tagihan & Pembayaran</h2>
+                <span class="hidden sm:inline-block text-xs text-slate-400">|</span>
+                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">{{ today()->translatedFormat('d F Y') }}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                    {{ $kasir->getNama() }} ({{ $kasir->loket }})
+                </span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition duration-150">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/>
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full">
         <header class="mb-6">
             <h2 class="font-display text-2xl font-bold text-slate-900">Tagihan & Pembayaran Klinik</h2>
             <p class="text-sm text-slate-500 mt-0.5">Hitung biaya jasa & obat secara langsung dan cetak nota resmi PDF.</p>
@@ -152,6 +172,7 @@
             </table>
         </div>
     </main>
+    </div>
 
     <script>
         function updatePreview(input) {

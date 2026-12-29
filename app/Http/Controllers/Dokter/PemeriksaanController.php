@@ -42,35 +42,65 @@ class PemeriksaanController extends Controller
             'diperiksa' => (clone $baseQuery)->where('antreans.status', 'diperiksa')->count(),
             'selesai' => (clone $baseQuery)->where('antreans.status', 'selesai')->count(),
         ];
+        $summary['sudah_dicek'] = $summary['selesai'];
 
-        $query = (clone $baseQuery)->select(
-            'antreans.*',
-            'hewans.nama_hewan',
-            'hewans.jenis_hewan',
-            'hewans.ras',
-            'hewans.umur',
-            'hewans.berat_badan',
-            'pemiliks.nama_pemilik',
-            'pemiliks.no_hp as no_hp_pemilik'
-        );
+        $aktifQuery = (clone $baseQuery)
+            ->whereIn('antreans.status', ['menunggu', 'diperiksa'])
+            ->select(
+                'antreans.*',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'hewans.umur',
+                'hewans.berat_badan',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik'
+            );
 
-        if (in_array($statusFilter, ['menunggu', 'diperiksa', 'selesai'], true)) {
-            $query->where('antreans.status', $statusFilter);
+        if (in_array($statusFilter, ['menunggu', 'diperiksa'], true)) {
+            $aktifQuery->where('antreans.status', $statusFilter);
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
+            $aktifQuery->where(function ($q) use ($search): void {
                 $q->where('hewans.nama_hewan', 'like', "%{$search}%")
                     ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%");
             });
         }
 
-        $antreans = $query->orderBy('antreans.nomor_antrean')->get();
+        $antreanAktif = $aktifQuery->orderBy('antreans.nomor_antrean')->get();
+
+        $selesaiQuery = DB::table('antreans')
+            ->join('hewans', 'antreans.id_hewan', '=', 'hewans.id_hewan')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->leftJoin('pemeriksaans', 'antreans.id_antrean', '=', 'pemeriksaans.id_antrean')
+            ->where('antreans.id_dokter', $dokter->getId())
+            ->whereDate('antreans.tanggal_kunjungan', today()->toDateString())
+            ->where('antreans.status', 'selesai')
+            ->select(
+                'antreans.*',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'pemiliks.nama_pemilik',
+                'pemeriksaans.diagnosa',
+                'pemeriksaans.tindakan_medis'
+            );
+
+        if ($search !== '') {
+            $selesaiQuery->where(function ($q) use ($search): void {
+                $q->where('hewans.nama_hewan', 'like', "%{$search}%")
+                    ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%");
+            });
+        }
+
+        $antreanSelesai = $selesaiQuery->orderByDesc('antreans.nomor_antrean')->get();
 
         if ($request->expectsJson()) {
             return response()->json([
                 'summary' => $summary,
-                'antreans' => $antreans,
+                'antrean_aktif' => $antreanAktif,
+                'antrean_selesai' => $antreanSelesai,
             ]);
         }
 
@@ -87,7 +117,8 @@ class PemeriksaanController extends Controller
 
         return view('dokter.antrean', [
             'dokter' => $dokter,
-            'antreans' => $antreans,
+            'antreanAktif' => $antreanAktif,
+            'antreanSelesai' => $antreanSelesai,
             'summary' => $summary,
             'statusFilter' => $statusFilter,
             'search' => $search,

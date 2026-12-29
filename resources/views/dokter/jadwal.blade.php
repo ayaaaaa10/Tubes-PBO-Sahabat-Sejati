@@ -9,7 +9,10 @@
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('dokter.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8 max-w-6xl space-y-6">
+    <div class="flex-1 flex flex-col min-w-0">
+        @include('dokter.partials.navbar', ['pageTitle' => 'Jadwal Praktik Dokter'])
+
+        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
         <div>
             <h2 class="font-display text-2xl font-bold text-slate-900">Jadwal Praktik Dokter</h2>
             <p class="text-sm text-slate-500 mt-0.5">Lihat jadwal praktik seluruh dokter dan ajukan permintaan perubahan jadwal ke Admin.</p>
@@ -115,6 +118,7 @@
             </table>
         </div>
     </main>
+    </div>
 
     <script>
         document.getElementById('form-jadwal').addEventListener('submit', async function (e) {

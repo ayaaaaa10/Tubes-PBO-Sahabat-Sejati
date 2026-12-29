@@ -34,12 +34,8 @@
         </nav>
     </div>
 
-    <div class="p-4 border-t border-slate-200">
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-red-50 hover:text-red-700 text-sm font-medium text-slate-700 transition">
-                Keluar
-            </button>
-        </form>
+    <div class="p-4 border-t border-slate-200 text-xs text-slate-500">
+        <div class="font-medium text-slate-700">Klinik Hewan Sahabat Sejati</div>
+        <div class="mt-0.5">Portal Internal Admin</div>
     </div>
 </aside>

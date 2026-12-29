@@ -114,7 +114,14 @@ class AnggotaNuguaTest extends TestCase
 
         $this->actingAs($dokter, 'dokter')
             ->get(route('dokter.antrean.index'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Antrean Aktif')
+            ->assertSee('Pasien Selesai Diperiksa Hari Ini');
+
+        $this->actingAs($dokter, 'dokter')
+            ->getJson(route('dokter.antrean.index'))
+            ->assertOk()
+            ->assertJsonStructure(['summary' => ['menunggu', 'diperiksa', 'selesai', 'sudah_dicek'], 'antrean_aktif', 'antrean_selesai']);
 
         $this->actingAs($dokter, 'dokter')
             ->get(route('dokter.riwayat.index'))

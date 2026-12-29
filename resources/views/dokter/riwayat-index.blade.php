@@ -9,7 +9,10 @@
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('dokter.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8 max-w-6xl">
+    <div class="flex-1 flex flex-col min-w-0">
+        @include('dokter.partials.navbar', ['pageTitle' => 'Riwayat Pemeriksaan'])
+
+        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
                 <h2 class="font-display text-2xl font-bold text-slate-900">Riwayat Pemeriksaan Saya</h2>
@@ -62,6 +65,7 @@
             </table>
         </div>
     </main>
+    </div>
 
     <script>
         let timer = null;

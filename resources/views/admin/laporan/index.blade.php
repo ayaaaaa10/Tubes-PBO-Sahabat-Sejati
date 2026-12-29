@@ -9,7 +9,10 @@
 <body class="min-h-screen bg-slate-50 text-slate-800 flex">
     @include('admin.partials.sidebar')
 
-    <main class="flex-1 p-6 lg:p-8 max-w-6xl space-y-6">
+    <div class="flex-1 flex flex-col min-w-0">
+        @include('admin.partials.navbar', ['pageTitle' => 'Laporan Kunjungan & Pendapatan'])
+
+        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
         <div>
             <h2 class="font-display text-2xl font-bold text-slate-900">Laporan Kunjungan & Pendapatan</h2>
             <p class="text-sm text-slate-500 mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
@@ -40,6 +43,7 @@
             </div>
         </div>
     </main>
+    </div>
 
     <script>
         document.getElementById('form-laporan').addEventListener('submit', async function (e) {

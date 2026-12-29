@@ -82,16 +82,8 @@
         </nav>
     </div>
 
-    <div class="p-4 border-t border-slate-200">
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit"
-                class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-sm font-medium text-slate-700 transition duration-150">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/>
-                </svg>
-                <span>Keluar</span>
-            </button>
-        </form>
+    <div class="p-4 border-t border-slate-200 text-xs text-slate-500">
+        <div class="font-medium text-slate-700">Klinik Hewan Sahabat Sejati</div>
+        <div class="mt-0.5">Portal Internal Dokter</div>
     </div>
 </aside>
