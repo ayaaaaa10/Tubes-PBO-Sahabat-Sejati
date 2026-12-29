@@ -28,6 +28,8 @@ Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(funct
 
 Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/pembayaran', [KasirPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::get('/riwayat', [KasirPembayaranController::class, 'riwayat'])->name('riwayat.index');
+    Route::get('/rekap', [KasirPembayaranController::class, 'rekap'])->name('rekap.index');
     Route::post('/pembayaran/{id_pemeriksaan}', [KasirPembayaranController::class, 'proses'])->name('pembayaran.proses');
     Route::get('/pembayaran/{id_pembayaran}/nota', [KasirPembayaranController::class, 'cetakNota'])->name('pembayaran.nota');
 });
