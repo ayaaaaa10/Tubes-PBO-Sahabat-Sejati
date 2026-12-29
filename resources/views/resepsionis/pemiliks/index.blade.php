@@ -7,12 +7,8 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h3 class="text-lg font-semibold text-[#0F172A]">Daftar Pemilik Hewan</h3>
-            <p class="text-sm text-[#64748B]">Kelola data pemilik yang terdaftar di klinik.</p>
+            <p class="text-sm text-[#64748B]">Lihat, ubah, atau hapus data pemilik terdaftar. Penambahan pemilik baru dilakukan lewat menu Daftar Antrean Baru.</p>
         </div>
-        <a href="{{ route('resepsionis.pemiliks.create') }}"
-           class="inline-flex items-center px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-medium transition">
-            + Tambah Pemilik
-        </a>
     </div>
 
     <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
