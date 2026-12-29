@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\ResepsionisController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dokter\PemeriksaanController as DokterPemeriksaanController;
 use App\Http\Controllers\Kasir\PembayaranController as KasirPembayaranController;
+use App\Http\Controllers\Resepsionis\AntreanController as ResepsionisAntreanController;
+use App\Http\Controllers\Resepsionis\HewanController as ResepsionisHewanController;
+use App\Http\Controllers\Resepsionis\PemilikController as ResepsionisPemilikController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'showLogin']);
@@ -18,6 +21,14 @@ Route::get('/', [AuthController::class, 'showLogin']);
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('role:admin,resepsionis')->prefix('resepsionis')->name('resepsionis.')->group(function () {
+    Route::resource('pemiliks', ResepsionisPemilikController::class)->except(['show']);
+    Route::resource('hewans', ResepsionisHewanController::class)->except(['show']);
+    Route::resource('antreans', ResepsionisAntreanController::class)->except(['show', 'edit', 'update']);
+    Route::patch('antreans/{antrean}/status', [ResepsionisAntreanController::class, 'updateStatus'])
+        ->name('antreans.status');
+});
 
 Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(function () {
     Route::get('/antrean', [DokterPemeriksaanController::class, 'indexAntrean'])->name('antrean.index');
