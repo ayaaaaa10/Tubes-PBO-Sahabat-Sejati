@@ -140,7 +140,6 @@
                         <th class="px-5 py-3">Dokter</th>
                         <th class="px-5 py-3">Resepsionis</th>
                         <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Ubah Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -167,30 +166,10 @@
                                     {{ ucfirst($antrean->status) }}
                                 </span>
                             </td>
-                            <td class="px-5 py-3 text-right">
-                                <form method="POST" action="{{ route('resepsionis.antreans.status', $antrean) }}" class="inline-flex items-center gap-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    <div class="relative inline-flex items-center">
-                                        <select name="status" class="appearance-none rounded-md border border-[#CBD5E1] pl-2.5 pr-7 py-1 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer">
-                                            @foreach (['menunggu', 'diperiksa', 'selesai'] as $statusOption)
-                                                <option value="{{ $statusOption }}" @selected($antrean->status === $statusOption)>
-                                                    {{ ucfirst($statusOption) }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <svg class="pointer-events-none absolute right-2 w-3 h-3 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
-                                    </div>
-                                    <button type="submit"
-                                            class="px-2.5 py-1 rounded-md bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">
-                                        Simpan
-                                    </button>
-                                </form>
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean aktif pada filter ini.</td>
+                            <td colspan="6" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean aktif pada filter ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
