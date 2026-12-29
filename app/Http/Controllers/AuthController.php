@@ -20,12 +20,9 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'role' => ['required', 'in:'.implode(',', self::ROLES)],
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
-
-        $role = $credentials['role'];
 
         foreach (self::ROLES as $guard) {
             if (Auth::guard($guard)->check()) {
@@ -33,21 +30,27 @@ class AuthController extends Controller
             }
         }
 
-        if (! Auth::guard($role)->attempt([
-            'username' => $credentials['username'],
-            'password' => $credentials['password'],
-        ])) {
-            return back()
-                ->withInput($request->only('username', 'role'))
-                ->withErrors(['username' => 'Username, password, atau peran tidak sesuai.']);
+        foreach (self::ROLES as $role) {
+            $provider = config("auth.guards.{$role}.provider");
+            $modelClass = config("auth.providers.{$provider}.model");
+
+            if (! is_string($modelClass) || ! class_exists($modelClass)) {
+                continue;
+            }
+
+            if (Auth::guard($role)->attempt($credentials)) {
+                $request->session()->regenerate();
+
+                /** @var PegawaiKlinik $pegawai */
+                $pegawai = Auth::guard($role)->user();
+
+                return redirect()->route($pegawai->getDashboardRoute());
+            }
         }
 
-        $request->session()->regenerate();
-
-        /** @var PegawaiKlinik $pegawai */
-        $pegawai = Auth::guard($role)->user();
-
-        return redirect()->route($pegawai->getDashboardRoute());
+        return back()
+            ->withInput($request->only('username'))
+            ->withErrors(['username' => 'Username atau password tidak sesuai.']);
     }
 
     public function logout(Request $request): RedirectResponse

@@ -13,7 +13,7 @@
                 Sistem Internal Klinik
             </span>
             <h1 class="text-2xl font-bold text-teal-700">Klinik Hewan Sahabat Sejati</h1>
-            <p class="text-sm text-slate-500 mt-1">Masuk sesuai peran staf Anda</p>
+            <p class="text-sm text-slate-500 mt-1">Masuk dengan akun staf Anda</p>
         </div>
 
         @if ($errors->any())
@@ -24,17 +24,6 @@
 
         <form method="POST" action="{{ route('login.proses') }}" class="space-y-4">
             @csrf
-
-            <div>
-                <label for="role" class="block text-sm font-medium text-slate-700 mb-1">Peran</label>
-                <select id="role" name="role" required
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
-                    <option value="admin" @selected(old('role') === 'admin')>Admin</option>
-                    <option value="resepsionis" @selected(old('role') === 'resepsionis')>Resepsionis</option>
-                    <option value="dokter" @selected(old('role') === 'dokter')>Dokter</option>
-                    <option value="kasir" @selected(old('role') === 'kasir')>Kasir</option>
-                </select>
-            </div>
 
             <div>
                 <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>

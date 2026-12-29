@@ -104,7 +104,6 @@ class AnggotaNuguaTest extends TestCase
         $this->seed();
 
         $this->post('/login', [
-            'role' => 'dokter',
             'username' => 'dokter1',
             'password' => 'password123',
         ])->assertRedirect();
