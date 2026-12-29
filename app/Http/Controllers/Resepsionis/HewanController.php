@@ -77,9 +77,7 @@ class HewanController extends Controller
 
     public function destroy(Hewan $hewan): RedirectResponse
     {
-        $hewan->delete();
-
         return to_route('resepsionis.hewans.index')
-            ->with('success', 'Data hewan berhasil dihapus.');
+            ->with('error', 'Data hewan tidak dapat dihapus, hanya dapat diubah.');
     }
 }

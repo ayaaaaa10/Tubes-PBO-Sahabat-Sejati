@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h3 class="text-lg font-semibold text-[#0F172A]">Daftar Pasien Hewan</h3>
-            <p class="text-sm text-[#64748B]">Lihat, ubah, atau hapus profil hewan terdaftar. Penambahan hewan baru dilakukan lewat menu Daftar Antrean Baru.</p>
+            <p class="text-sm text-[#64748B]">Lihat atau ubah profil hewan terdaftar. Penambahan hewan baru dilakukan lewat menu Daftar Antrean Baru.</p>
         </div>
     </div>
 
@@ -34,15 +34,9 @@
                             <td class="px-5 py-3 text-[#475569]">{{ $hewan->umur }} th</td>
                             <td class="px-5 py-3 text-[#475569]">{{ $hewan->jenis_kelamin }}</td>
                             <td class="px-5 py-3 text-[#475569]">{{ number_format((float) $hewan->berat_badan, 2) }} kg</td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap space-x-2">
+                            <td class="px-5 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('resepsionis.hewans.edit', $hewan) }}"
-                                   class="text-[#1D4ED8] hover:underline font-medium">Edit</a>
-                                <form method="POST" action="{{ route('resepsionis.hewans.destroy', $hewan) }}"
-                                      class="inline" onsubmit="return confirm('Hapus data hewan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline font-medium">Hapus</button>
-                                </form>
+                                   class="inline-flex items-center px-2.5 py-1 rounded-md border border-[#CBD5E1] bg-white text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">Edit</a>
                             </td>
                         </tr>
                     @empty

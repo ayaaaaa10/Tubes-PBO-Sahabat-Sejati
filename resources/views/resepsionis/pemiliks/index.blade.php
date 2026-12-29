@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h3 class="text-lg font-semibold text-[#0F172A]">Daftar Pemilik Hewan</h3>
-            <p class="text-sm text-[#64748B]">Lihat, ubah, atau hapus data pemilik terdaftar. Penambahan pemilik baru dilakukan lewat menu Daftar Antrean Baru.</p>
+            <p class="text-sm text-[#64748B]">Lihat atau ubah data pemilik terdaftar. Penambahan pemilik baru dilakukan lewat menu Daftar Antrean Baru.</p>
         </div>
     </div>
 
@@ -34,15 +34,9 @@
                                     {{ $pemilik->hewans_count }} ekor
                                 </span>
                             </td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap space-x-2">
+                            <td class="px-5 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('resepsionis.pemiliks.edit', $pemilik) }}"
-                                   class="text-[#1D4ED8] hover:underline font-medium">Edit</a>
-                                <form method="POST" action="{{ route('resepsionis.pemiliks.destroy', $pemilik) }}"
-                                      class="inline" onsubmit="return confirm('Hapus data pemilik ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline font-medium">Hapus</button>
-                                </form>
+                                   class="inline-flex items-center px-2.5 py-1 rounded-md border border-[#CBD5E1] bg-white text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium transition">Edit</a>
                             </td>
                         </tr>
                     @empty

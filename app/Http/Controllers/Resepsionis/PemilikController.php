@@ -59,9 +59,7 @@ class PemilikController extends Controller
 
     public function destroy(Pemilik $pemilik): RedirectResponse
     {
-        $pemilik->delete();
-
         return to_route('resepsionis.pemiliks.index')
-            ->with('success', 'Data pemilik berhasil dihapus.');
+            ->with('error', 'Data pemilik tidak dapat dihapus, hanya dapat diubah.');
     }
 }
