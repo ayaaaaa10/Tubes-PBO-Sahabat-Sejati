@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class LaporanController extends Controller
 {
-    public function index(Request $request): View|JsonResponse
+    private function buildData(Request $request): array
     {
         $tanggalAwal = $request->input('tanggal_awal', today()->startOfMonth()->toDateString());
         $tanggalAkhir = $request->input('tanggal_akhir', today()->toDateString());
@@ -29,22 +31,31 @@ class LaporanController extends Controller
             ->whereDate('tanggal_bayar', '<=', $tanggalAkhir)
             ->sum('total_biaya');
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'tanggalAwal' => $tanggalAwal,
-                'tanggalAkhir' => $tanggalAkhir,
-                'totalKunjungan' => $kunjungan->count(),
-                'totalPendapatan' => (float) $totalPendapatan,
-                'kunjungan' => $kunjungan,
-            ]);
-        }
-
-        return view('admin.laporan.index', [
+        return [
             'tanggalAwal' => $tanggalAwal,
             'tanggalAkhir' => $tanggalAkhir,
             'kunjungan' => $kunjungan,
             'totalKunjungan' => $kunjungan->count(),
-            'totalPendapatan' => $totalPendapatan,
-        ]);
+            'totalPendapatan' => (float) $totalPendapatan,
+        ];
+    }
+
+    public function index(Request $request): View|JsonResponse
+    {
+        $data = $this->buildData($request);
+
+        if ($request->expectsJson()) {
+            return response()->json($data);
+        }
+
+        return view('admin.laporan.index', $data);
+    }
+
+    public function exportPdf(Request $request): Response
+    {
+        $data = $this->buildData($request);
+
+        return Pdf::loadView('admin.laporan.pdf', $data)
+            ->download("laporan-klinik-{$data['tanggalAwal']}-sd-{$data['tanggalAkhir']}.pdf");
     }
 }

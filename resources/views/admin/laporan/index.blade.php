@@ -13,9 +13,15 @@
         @include('admin.partials.navbar', ['pageTitle' => 'Laporan Kunjungan & Pendapatan'])
 
         <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
-            <div>
-                <h2 class="font-display text-xl font-bold text-[#111827]">Laporan Kunjungan & Pendapatan</h2>
-                <p class="text-sm text-[#6B7280] mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-[#0F172A]">Laporan Kunjungan & Pendapatan</h2>
+                    <p class="text-sm text-[#64748B] mt-0.5">Rekapitulasi kunjungan pasien dan pendapatan lunas klinik.</p>
+                </div>
+                <a id="btn-laporan-pdf" href="{{ route('admin.laporan.pdf', ['tanggal_awal' => $tanggalAwal, 'tanggal_akhir' => $tanggalAkhir]) }}"
+                   class="px-4 py-2 rounded-lg bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-semibold whitespace-nowrap">
+                    Unduh Laporan PDF
+                </a>
             </div>
 
             <form id="form-laporan" method="GET" class="bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-wrap gap-4 items-end">
@@ -56,6 +62,7 @@
             const data = await res.json();
             document.getElementById('lap-kunjungan').textContent = data.totalKunjungan;
             document.getElementById('lap-pendapatan').textContent = 'Rp ' + Number(data.totalPendapatan).toLocaleString('id-ID');
+            document.getElementById('btn-laporan-pdf').href = `{{ route('admin.laporan.pdf') }}?${params.toString()}`;
         });
     </script>
 </body>

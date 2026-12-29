@@ -12,11 +12,11 @@
     <div class="flex-1 flex flex-col min-w-0">
         @include('kasir.partials.navbar', ['pageTitle' => 'Riwayat Pembayaran'])
 
-        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-5">
+        <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="font-display text-xl font-bold text-[#0F172A]">Riwayat Pembayaran Lunas</h2>
-                    <p class="text-sm text-[#64748B] mt-0.5">Cari transaksi sebelumnya dan cetak ulang nota pembayaran PDF.</p>
+                    <p class="text-sm text-[#64748B] mt-0.5">Transaksi hari ini tampil di tabel atas dan otomatis berpindah ke riwayat pada hari berikutnya.</p>
                 </div>
 
                 <form method="GET" action="{{ route('kasir.riwayat.index') }}" class="flex flex-wrap gap-2">
@@ -33,6 +33,10 @@
             </div>
 
             <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+                <div class="px-4 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+                    <h3 class="font-display font-semibold text-sm text-[#0F172A]">Pembayaran Lunas Hari Ini</h3>
+                    <span class="text-xs font-medium text-[#64748B] tabular-nums">{{ $lunasHariIni->count() }} transaksi</span>
+                </div>
                 <table class="w-full text-sm text-left">
                     <thead class="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0] text-xs uppercase">
                         <tr>
@@ -45,7 +49,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#E2E8F0]">
-                        @forelse ($riwayats as $r)
+                        @forelse ($lunasHariIni as $r)
                             <tr class="hover:bg-[#F8FAFC]">
                                 <td class="px-4 py-3.5 tabular-nums text-[#64748B] whitespace-nowrap">{{ $r->tanggal_bayar }}</td>
                                 <td class="px-4 py-3.5">
@@ -55,16 +59,67 @@
                                 <td class="px-4 py-3.5 text-[#475569]">{{ $r->nama_kasir }}</td>
                                 <td class="px-4 py-3.5 text-[#475569]">{{ $r->metode_bayar }}</td>
                                 <td class="px-4 py-3.5 font-medium text-[#0F172A] tabular-nums">Rp {{ number_format((float) $r->total_biaya, 0, ',', '.') }}</td>
-                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                                     <a href="{{ route('kasir.pembayaran.nota', $r->id_pembayaran) }}"
                                        class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium whitespace-nowrap">
-                                        Lihat Struk Nota
+                                        Struk Nota
+                                    </a>
+                                    <a href="{{ route('kasir.pembayaran.nota.pdf', $r->id_pembayaran) }}"
+                                       class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#F1F5F9] text-xs font-medium whitespace-nowrap">
+                                        PDF
                                     </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-8 text-center text-[#64748B]">Belum ada riwayat pembayaran.</td>
+                                <td colspan="6" class="px-4 py-6 text-center text-[#64748B]">Belum ada pembayaran lunas hari ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+                <div class="px-4 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+                    <h3 class="font-display font-semibold text-sm text-[#0F172A]">Riwayat Pembayaran Sebelumnya</h3>
+                    <span class="text-xs font-medium text-[#64748B] tabular-nums">{{ $riwayatSebelumnya->count() }} transaksi</span>
+                </div>
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0] text-xs uppercase">
+                        <tr>
+                            <th class="px-4 py-3 font-medium">Tanggal Bayar</th>
+                            <th class="px-4 py-3 font-medium">Pasien & Pemilik</th>
+                            <th class="px-4 py-3 font-medium">Kasir</th>
+                            <th class="px-4 py-3 font-medium">Metode</th>
+                            <th class="px-4 py-3 font-medium">Total</th>
+                            <th class="px-4 py-3 font-medium text-right">Nota</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E2E8F0]">
+                        @forelse ($riwayatSebelumnya as $r)
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-4 py-3.5 tabular-nums text-[#64748B] whitespace-nowrap">{{ $r->tanggal_bayar }}</td>
+                                <td class="px-4 py-3.5">
+                                    <div class="font-medium text-[#0F172A]">{{ $r->nama_hewan }} ({{ $r->jenis_hewan }})</div>
+                                    <div class="text-xs text-[#64748B]">{{ $r->nama_pemilik }}</div>
+                                </td>
+                                <td class="px-4 py-3.5 text-[#475569]">{{ $r->nama_kasir }}</td>
+                                <td class="px-4 py-3.5 text-[#475569]">{{ $r->metode_bayar }}</td>
+                                <td class="px-4 py-3.5 font-medium text-[#0F172A] tabular-nums">Rp {{ number_format((float) $r->total_biaya, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                    <a href="{{ route('kasir.pembayaran.nota', $r->id_pembayaran) }}"
+                                       class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium whitespace-nowrap">
+                                        Struk Nota
+                                    </a>
+                                    <a href="{{ route('kasir.pembayaran.nota.pdf', $r->id_pembayaran) }}"
+                                       class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#F1F5F9] text-xs font-medium whitespace-nowrap">
+                                        PDF
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-6 text-center text-[#64748B]">Belum ada riwayat pembayaran dari hari sebelumnya.</td>
                             </tr>
                         @endforelse
                     </tbody>

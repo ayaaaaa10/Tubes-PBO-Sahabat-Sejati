@@ -136,15 +136,27 @@ class PembayaranController extends Controller
             });
         }
 
-        $riwayats = $query->orderByDesc('pembayarans.tanggal_bayar')->get();
+        $lunasHariIni = (clone $query)
+            ->whereDate('pembayarans.tanggal_bayar', today()->toDateString())
+            ->orderByDesc('pembayarans.tanggal_bayar')
+            ->get();
+
+        $riwayatSebelumnya = (clone $query)
+            ->whereDate('pembayarans.tanggal_bayar', '<', today()->toDateString())
+            ->orderByDesc('pembayarans.tanggal_bayar')
+            ->get();
 
         if ($request->expectsJson()) {
-            return response()->json(['riwayats' => $riwayats]);
+            return response()->json([
+                'hari_ini' => $lunasHariIni,
+                'sebelumnya' => $riwayatSebelumnya,
+            ]);
         }
 
         return view('kasir.riwayat', [
             'kasir' => $kasir,
-            'riwayats' => $riwayats,
+            'lunasHariIni' => $lunasHariIni,
+            'riwayatSebelumnya' => $riwayatSebelumnya,
             'search' => $search,
             'metode' => $metode,
             'unpaidCount' => $this->getUnpaidCount(),
