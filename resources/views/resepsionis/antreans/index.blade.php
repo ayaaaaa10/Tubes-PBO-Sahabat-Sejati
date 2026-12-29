@@ -22,39 +22,53 @@
         <span class="text-xs font-semibold tabular-nums">Total: {{ $totalAntreanHariIni }} pasien</span>
     </div>
 
-    {{-- Ringkasan Antrean per Dokter agar Resepsionis langsung bisa jawab pertanyaan pasien --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        @foreach ($rekapDokter as $item)
-            <div class="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <div class="font-display text-sm font-bold text-[#0F172A]">{{ $item['dokter']->nama_dokter }}</div>
-                        <div class="text-xs text-[#64748B]">{{ $item['dokter']->spesialisasi }} • {{ $item['dokter']->jadwal_praktik }}</div>
+    {{-- Ringkasan Antrean Dokter yang Sedang Praktik Saat Ini --}}
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <h4 class="font-display text-sm font-bold text-[#0F172A]">Dokter Sedang Praktik Sekarang</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold tabular-nums">
+                {{ $rekapDokter->count() }} dokter aktif
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @forelse ($rekapDokter as $item)
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-display text-sm font-bold text-[#0F172A] truncate">{{ $item['dokter']->nama_dokter }}</div>
+                            <div class="text-xs text-[#64748B] truncate">{{ $item['dokter']->spesialisasi }}</div>
+                            <div class="text-[11px] text-[#1D4ED8] font-medium mt-0.5">{{ $item['dokter']->jadwal_praktik }}</div>
+                        </div>
+                        <span class="shrink-0 px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold tabular-nums">
+                            {{ $item['menunggu'] }} antre
+                        </span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold tabular-nums">
-                        {{ $item['menunggu'] }} menunggu
-                    </span>
-                </div>
-                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#F1F5F9] text-xs">
-                    <div class="bg-[#F8FAFC] rounded-lg p-2">
-                        <div class="text-[#64748B]">Sedang Periksa</div>
-                        <div class="font-semibold text-[#0F172A] mt-0.5">
-                            {{ $item['sedang_nomor'] ? "#{$item['sedang_nomor']} ({$item['sedang_hewan']})" : 'Kosong' }}
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#F1F5F9] text-xs">
+                        <div class="bg-[#F8FAFC] rounded-lg p-2">
+                            <div class="text-[#64748B]">Diperiksa</div>
+                            <div class="font-semibold text-[#0F172A] mt-0.5 truncate">
+                                {{ $item['sedang_nomor'] ? "#{$item['sedang_nomor']}" : 'Kosong' }}
+                            </div>
+                        </div>
+                        <div class="bg-[#F8FAFC] rounded-lg p-2">
+                            <div class="text-[#64748B]">Berikut</div>
+                            <div class="font-semibold text-[#1D4ED8] mt-0.5">
+                                {{ $item['berikutnya_nomor'] ? "#{$item['berikutnya_nomor']}" : '-' }}
+                            </div>
+                        </div>
+                        <div class="bg-[#F8FAFC] rounded-lg p-2">
+                            <div class="text-[#64748B]">Selesai</div>
+                            <div class="font-semibold text-emerald-700 mt-0.5 tabular-nums">{{ $item['selesai'] }}</div>
                         </div>
                     </div>
-                    <div class="bg-[#F8FAFC] rounded-lg p-2">
-                        <div class="text-[#64748B]">Antrean Berikut</div>
-                        <div class="font-semibold text-[#1D4ED8] mt-0.5">
-                            {{ $item['berikutnya_nomor'] ? "#{$item['berikutnya_nomor']}" : '-' }}
-                        </div>
-                    </div>
-                    <div class="bg-[#F8FAFC] rounded-lg p-2">
-                        <div class="text-[#64748B]">Selesai Hari Ini</div>
-                        <div class="font-semibold text-emerald-700 mt-0.5 tabular-nums">{{ $item['selesai'] }} pasien</div>
-                    </div>
                 </div>
-            </div>
-        @endforeach
+            @empty
+                <div class="md:col-span-3 bg-white border border-[#E2E8F0] rounded-xl p-5 text-center text-sm text-[#64748B]">
+                    Saat ini belum ada dokter yang berada dalam jadwal praktik.
+                </div>
+            @endforelse
+        </div>
     </div>
 
     {{-- Filter Status, Dokter & Pencarian --}}

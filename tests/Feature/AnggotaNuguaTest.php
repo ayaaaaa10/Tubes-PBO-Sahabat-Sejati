@@ -152,7 +152,7 @@ class AnggotaNuguaTest extends TestCase
         // Jadwal dokter belum berubah sebelum Admin menyetujui
         $this->assertDatabaseHas('dokters', [
             'id_dokter' => $dokter->id_dokter,
-            'jadwal_praktik' => 'Senin - Rabu, 08:00 - 16:00',
+            'jadwal_praktik' => 'Senin - Rabu, 08:00 - 15:00',
         ]);
 
         // Antrean #2 milik dokter1 (status awal: menunggu)

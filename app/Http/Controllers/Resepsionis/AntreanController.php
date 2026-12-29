@@ -57,21 +57,24 @@ class AntreanController extends Controller
         };
 
         $dokters = Dokter::orderBy('id_dokter')->get();
-        $rekapDokter = $dokters->map(function (Dokter $d) use ($allToday) {
-            $milikDokter = $allToday->where('id_dokter', $d->id_dokter);
-            $sedang = $milikDokter->firstWhere('status', 'diperiksa');
-            $berikutnya = $milikDokter->firstWhere('status', 'menunggu');
+        $rekapDokter = $dokters
+            ->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())
+            ->map(function (Dokter $d) use ($allToday) {
+                $milikDokter = $allToday->where('id_dokter', $d->id_dokter);
+                $sedang = $milikDokter->firstWhere('status', 'diperiksa');
+                $berikutnya = $milikDokter->firstWhere('status', 'menunggu');
 
-            return [
-                'dokter' => $d,
-                'menunggu' => $milikDokter->where('status', 'menunggu')->count(),
-                'diperiksa' => $milikDokter->where('status', 'diperiksa')->count(),
-                'selesai' => $milikDokter->where('status', 'selesai')->count(),
-                'sedang_nomor' => $sedang?->nomor_antrean,
-                'sedang_hewan' => $sedang?->hewan?->nama_hewan,
-                'berikutnya_nomor' => $berikutnya?->nomor_antrean,
-            ];
-        });
+                return [
+                    'dokter' => $d,
+                    'menunggu' => $milikDokter->where('status', 'menunggu')->count(),
+                    'diperiksa' => $milikDokter->where('status', 'diperiksa')->count(),
+                    'selesai' => $milikDokter->where('status', 'selesai')->count(),
+                    'sedang_nomor' => $sedang?->nomor_antrean,
+                    'sedang_hewan' => $sedang?->hewan?->nama_hewan,
+                    'berikutnya_nomor' => $berikutnya?->nomor_antrean,
+                ];
+            })
+            ->values();
 
         $antreans = $allToday
             ->when(
