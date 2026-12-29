@@ -69,6 +69,30 @@
                 </div>
             @endforelse
         </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1">
+            <div class="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-display text-sm font-bold text-[#0F172A]">Grafik Antrean per Dokter Aktif</h4>
+                    <span class="text-[11px] text-[#64748B]">Aktif vs Selesai Hari Ini</span>
+                </div>
+                <div class="h-52">
+                    <canvas id="chart-antrean-dokter"></canvas>
+                </div>
+            </div>
+            <div class="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-xl p-5">
+                <div class="mb-3">
+                    <h4 class="font-display text-sm font-bold text-[#0F172A]">Proporsi Status Hari Ini</h4>
+                </div>
+                <div class="h-52 flex items-center justify-center">
+                    <canvas id="chart-antrean-status"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+        <span>Menampilkan antrean aktif (<strong>Menunggu</strong> &amp; <strong>Diperiksa</strong>). Pasien yang sudah selesai otomatis masuk ke halaman History Pasien.</span>
+        <a href="{{ route('resepsionis.history.index') }}" class="font-semibold text-[#1D4ED8] hover:underline">Lihat History Pasien →</a>
     </div>
 
     {{-- Filter Status, Dokter & Pencarian --}}
@@ -77,10 +101,9 @@
             <label for="status" class="block text-xs font-medium text-[#475569] mb-1">Status</label>
             <div class="relative">
                 <select id="status" name="status" class="appearance-none rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-8 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer">
-                    <option value="">Semua Status</option>
+                    <option value="">Semua Aktif (Menunggu &amp; Diperiksa)</option>
                     <option value="menunggu" @selected($statusFilter === 'menunggu')>Menunggu</option>
                     <option value="diperiksa" @selected($statusFilter === 'diperiksa')>Diperiksa</option>
-                    <option value="selesai" @selected($statusFilter === 'selesai')>Selesai</option>
                 </select>
                 <svg class="pointer-events-none absolute right-2.5 top-2.5 w-3.5 h-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
             </div>
@@ -167,11 +190,58 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean pada filter ini.</td>
+                            <td colspan="7" class="px-5 py-8 text-center text-[#64748B]">Belum ada antrean aktif pada filter ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (typeof Chart === 'undefined') return;
+            const dEl = document.getElementById('chart-antrean-dokter');
+            if (dEl) {
+                new Chart(dEl, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($chartDokterLabels),
+                        datasets: [
+                            { label: 'Aktif', data: @json($chartDokterAktif), backgroundColor: '#1D4ED8', borderRadius: 5, maxBarThickness: 28 },
+                            { label: 'Selesai', data: @json($chartDokterSelesai), backgroundColor: '#10B981', borderRadius: 5, maxBarThickness: 28 },
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+                    }
+                });
+            }
+
+            const sEl = document.getElementById('chart-antrean-status');
+            if (sEl) {
+                new Chart(sEl, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Menunggu', 'Diperiksa', 'Selesai'],
+                        datasets: [{
+                            data: @json($chartStatus),
+                            backgroundColor: ['#F59E0B', '#1D4ED8', '#10B981'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                    }
+                });
+            }
+        })();
+    </script>
 @endsection

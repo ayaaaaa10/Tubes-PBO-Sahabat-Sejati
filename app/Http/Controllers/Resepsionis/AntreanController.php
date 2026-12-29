@@ -83,8 +83,9 @@ class AntreanController extends Controller
 
         $antreans = $allToday
             ->when(
-                in_array($statusFilter, ['menunggu', 'diperiksa', 'selesai'], true),
-                fn ($col) => $col->where('status', $statusFilter)
+                in_array($statusFilter, ['menunggu', 'diperiksa'], true),
+                fn ($col) => $col->where('status', $statusFilter),
+                fn ($col) => $col->whereIn('status', ['menunggu', 'diperiksa'])
             )
             ->when(
                 $dokterFilter !== null && $dokterFilter !== '',
@@ -100,6 +101,15 @@ class AntreanController extends Controller
                 });
             })
             ->values();
+
+        $chartDokterLabels = $rekapDokter->map(fn ($r) => $r['dokter']->nama_dokter)->values();
+        $chartDokterAktif = $rekapDokter->map(fn ($r) => $r['menunggu'] + $r['diperiksa'])->values();
+        $chartDokterSelesai = $rekapDokter->map(fn ($r) => $r['selesai'])->values();
+        $chartStatus = [
+            $allToday->where('status', 'menunggu')->count(),
+            $allToday->where('status', 'diperiksa')->count(),
+            $allToday->where('status', 'selesai')->count(),
+        ];
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -117,7 +127,107 @@ class AntreanController extends Controller
             'totalAntreanHariIni',
             'kepadatan',
             'rekapDokter',
-            'dokters'
+            'dokters',
+            'chartDokterLabels',
+            'chartDokterAktif',
+            'chartDokterSelesai',
+            'chartStatus'
+        ));
+    }
+
+    public function history(Request $request): View
+    {
+        $tanggalAwal = $request->query('tanggal_awal', '');
+        $tanggalAkhir = $request->query('tanggal_akhir', '');
+        $search = trim((string) $request->query('q', ''));
+
+        $query = DB::table('antreans')
+            ->join('hewans', 'antreans.id_hewan', '=', 'hewans.id_hewan')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->join('dokters', 'antreans.id_dokter', '=', 'dokters.id_dokter')
+            ->leftJoin('pemeriksaans', 'antreans.id_antrean', '=', 'pemeriksaans.id_antrean')
+            ->leftJoin('pembayarans', 'pemeriksaans.id_pemeriksaan', '=', 'pembayarans.id_pemeriksaan')
+            ->where('antreans.status', 'selesai')
+            ->select(
+                'antreans.*',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik',
+                'dokters.nama_dokter',
+                'dokters.spesialisasi',
+                'pemeriksaans.diagnosa',
+                'pemeriksaans.tindakan_medis',
+                'pembayarans.status_bayar',
+                'pembayarans.total_biaya'
+            );
+
+        if ($tanggalAwal !== '') {
+            $query->whereDate('antreans.tanggal_kunjungan', '>=', $tanggalAwal);
+        }
+
+        if ($tanggalAkhir !== '') {
+            $query->whereDate('antreans.tanggal_kunjungan', '<=', $tanggalAkhir);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('hewans.nama_hewan', 'like', "%{$search}%")
+                    ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%")
+                    ->orWhere('dokters.nama_dokter', 'like', "%{$search}%")
+                    ->orWhere('pemeriksaans.diagnosa', 'like', "%{$search}%");
+            });
+        }
+
+        $riwayat = $query->orderByDesc('antreans.tanggal_kunjungan')
+            ->orderByDesc('antreans.id_antrean')
+            ->paginate(15)
+            ->withQueryString();
+
+        $totalSelesai = DB::table('antreans')->where('status', 'selesai')->count();
+        $selesaiHariIni = DB::table('antreans')
+            ->where('status', 'selesai')
+            ->whereDate('tanggal_kunjungan', today()->toDateString())
+            ->count();
+        $sudahLunas = DB::table('pembayarans')->where('status_bayar', 'lunas')->count();
+
+        // Grafik 7 hari terakhir
+        $trendLabels = [];
+        $trendCounts = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $tgl = today()->subDays($i);
+            $trendLabels[] = $tgl->translatedFormat('d M');
+            $trendCounts[] = DB::table('antreans')
+                ->where('status', 'selesai')
+                ->whereDate('tanggal_kunjungan', $tgl->toDateString())
+                ->count();
+        }
+
+        // Grafik jenis hewan pada history selesai
+        $jenisRows = DB::table('antreans')
+            ->join('hewans', 'antreans.id_hewan', '=', 'hewans.id_hewan')
+            ->where('antreans.status', 'selesai')
+            ->select('hewans.jenis_hewan', DB::raw('COUNT(*) as total'))
+            ->groupBy('hewans.jenis_hewan')
+            ->orderByDesc('total')
+            ->get();
+
+        $jenisLabels = $jenisRows->pluck('jenis_hewan')->values();
+        $jenisCounts = $jenisRows->pluck('total')->map(fn ($v) => (int) $v)->values();
+
+        return view('resepsionis.history', compact(
+            'riwayat',
+            'tanggalAwal',
+            'tanggalAkhir',
+            'search',
+            'totalSelesai',
+            'selesaiHariIni',
+            'sudahLunas',
+            'trendLabels',
+            'trendCounts',
+            'jenisLabels',
+            'jenisCounts'
         ));
     }
 

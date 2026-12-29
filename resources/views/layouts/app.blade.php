@@ -30,6 +30,7 @@
             'resepsionis' => [
                 ['label' => 'Antrean Harian', 'route' => 'resepsionis.antreans.index', 'pattern' => 'resepsionis.antreans.index'],
                 ['label' => 'Daftar Antrean Baru', 'route' => 'resepsionis.antreans.create', 'pattern' => 'resepsionis.antreans.create'],
+                ['label' => 'History Pasien', 'route' => 'resepsionis.history.index', 'pattern' => 'resepsionis.history.*'],
                 ['label' => 'Data Pemilik', 'route' => 'resepsionis.pemiliks.index', 'pattern' => 'resepsionis.pemiliks.*'],
                 ['label' => 'Data Hewan', 'route' => 'resepsionis.hewans.index', 'pattern' => 'resepsionis.hewans.*'],
             ],

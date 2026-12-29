@@ -29,6 +29,7 @@ Route::middleware('role:admin,resepsionis')->prefix('resepsionis')->name('reseps
     Route::resource('antreans', ResepsionisAntreanController::class)->except(['show', 'edit', 'update']);
     Route::patch('antreans/{antrean}/status', [ResepsionisAntreanController::class, 'updateStatus'])
         ->name('antreans.status');
+    Route::get('history', [ResepsionisAntreanController::class, 'history'])->name('history.index');
 });
 
 Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(function () {
