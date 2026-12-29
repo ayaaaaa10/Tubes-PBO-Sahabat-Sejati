@@ -176,6 +176,37 @@ class PembayaranController extends Controller
         ]);
     }
 
+    public function create(int $id_pemeriksaan): View
+    {
+        /** @var Kasir $kasir */
+        $kasir = Auth::guard('kasir')->user();
+
+        $tagihan = DB::table('pemeriksaans')
+            ->join('hewans', 'pemeriksaans.id_hewan', '=', 'hewans.id_hewan')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->join('dokters', 'pemeriksaans.id_dokter', '=', 'dokters.id_dokter')
+            ->leftJoin('pembayarans', 'pemeriksaans.id_pemeriksaan', '=', 'pembayarans.id_pemeriksaan')
+            ->where('pemeriksaans.id_pemeriksaan', $id_pemeriksaan)
+            ->select(
+                'pemeriksaans.*',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik',
+                'dokters.nama_dokter',
+                'pembayarans.id_pembayaran',
+                'pembayarans.status_bayar'
+            )
+            ->firstOrFail();
+
+        return view('kasir.proses', [
+            'kasir' => $kasir,
+            'tagihan' => $tagihan,
+            'unpaidCount' => $this->getUnpaidCount(),
+        ]);
+    }
+
     public function proses(Request $request, int $id_pemeriksaan): RedirectResponse|JsonResponse
     {
         /** @var Kasir $kasir */
@@ -206,8 +237,47 @@ class PembayaranController extends Controller
         }
 
         return redirect()
-            ->route('kasir.pembayaran.index')
+            ->route('kasir.pembayaran.nota', $pembayaran->id_pembayaran)
             ->with('success', 'Pembayaran berhasil diproses dan lunas.');
+    }
+
+    public function showNota(int $id_pembayaran): View
+    {
+        /** @var Kasir $kasir */
+        $kasir = Auth::guard('kasir')->user();
+
+        $pembayaran = Pembayaran::findOrFail($id_pembayaran);
+
+        $detail = DB::table('pembayarans')
+            ->join('pemeriksaans', 'pembayarans.id_pemeriksaan', '=', 'pemeriksaans.id_pemeriksaan')
+            ->join('hewans', 'pemeriksaans.id_hewan', '=', 'hewans.id_hewan')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->join('dokters', 'pemeriksaans.id_dokter', '=', 'dokters.id_dokter')
+            ->join('kasirs', 'pembayarans.id_kasir', '=', 'kasirs.id_kasir')
+            ->where('pembayarans.id_pembayaran', $id_pembayaran)
+            ->select(
+                'pembayarans.*',
+                'pemeriksaans.diagnosa',
+                'pemeriksaans.tindakan_medis',
+                'pemeriksaans.catatan_obat',
+                'pemeriksaans.tanggal_periksa',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik',
+                'dokters.nama_dokter',
+                'kasirs.nama_kasir',
+                'kasirs.loket'
+            )
+            ->firstOrFail();
+
+        return view('kasir.nota', [
+            'kasir' => $kasir,
+            'pembayaran' => $pembayaran,
+            'detail' => $detail,
+            'unpaidCount' => $this->getUnpaidCount(),
+        ]);
     }
 
     public function cetakNota(int $id_pembayaran): Response

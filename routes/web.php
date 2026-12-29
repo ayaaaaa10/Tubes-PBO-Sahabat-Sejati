@@ -30,8 +30,10 @@ Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function
     Route::get('/pembayaran', [KasirPembayaranController::class, 'index'])->name('pembayaran.index');
     Route::get('/riwayat', [KasirPembayaranController::class, 'riwayat'])->name('riwayat.index');
     Route::get('/rekap', [KasirPembayaranController::class, 'rekap'])->name('rekap.index');
+    Route::get('/pembayaran/{id_pemeriksaan}/proses', [KasirPembayaranController::class, 'create'])->name('pembayaran.create');
     Route::post('/pembayaran/{id_pemeriksaan}', [KasirPembayaranController::class, 'proses'])->name('pembayaran.proses');
-    Route::get('/pembayaran/{id_pembayaran}/nota', [KasirPembayaranController::class, 'cetakNota'])->name('pembayaran.nota');
+    Route::get('/pembayaran/{id_pembayaran}/nota', [KasirPembayaranController::class, 'showNota'])->name('pembayaran.nota');
+    Route::get('/pembayaran/{id_pembayaran}/nota/pdf', [KasirPembayaranController::class, 'cetakNota'])->name('pembayaran.nota.pdf');
 });
 
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

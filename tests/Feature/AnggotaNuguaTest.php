@@ -193,8 +193,18 @@ class AnggotaNuguaTest extends TestCase
             ->get(route('kasir.rekap.index'))
             ->assertOk();
 
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.create', 1))
+            ->assertOk()
+            ->assertSee('Proses Pembayaran');
+
+        $this->actingAs($kasir, 'kasir')
+            ->get(route('kasir.pembayaran.nota', 1))
+            ->assertOk()
+            ->assertSee('Struk Pembayaran Layanan Klinik');
+
         $response = $this->actingAs($kasir, 'kasir')
-            ->get(route('kasir.pembayaran.nota', 1));
+            ->get(route('kasir.pembayaran.nota.pdf', 1));
 
         $response->assertOk();
         $this->assertStringContainsString(

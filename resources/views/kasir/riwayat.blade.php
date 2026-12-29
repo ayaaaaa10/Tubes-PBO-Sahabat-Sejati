@@ -58,7 +58,7 @@
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <a href="{{ route('kasir.pembayaran.nota', $r->id_pembayaran) }}"
                                        class="inline-block px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#1D4ED8] hover:bg-[#EFF6FF] text-xs font-medium whitespace-nowrap">
-                                        Cetak Nota PDF
+                                        Lihat Struk Nota
                                     </a>
                                 </td>
                             </tr>
