@@ -118,6 +118,16 @@ class AntreanController extends Controller
         $pemiliks = Pemilik::orderBy('nama_pemilik')->get();
         $hewans = Hewan::with('pemilik')->orderBy('nama_hewan')->get();
         $dokters = Dokter::orderBy('nama_dokter')->get();
+        $kategoriList = $dokters->pluck('spesialisasi')->unique()->sort()->values();
+        $infoKategori = $kategoriList->mapWithKeys(function (string $kat) use ($dokters): array {
+            $dalamKategori = $dokters->where('spesialisasi', $kat);
+            $aktif = $dalamKategori->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik())->count();
+
+            return [$kat => [
+                'total_dokter' => $dalamKategori->count(),
+                'sedang_praktik' => $aktif,
+            ]];
+        });
         $resepsionisList = Resepsionis::orderBy('nama_resepsionis')->get();
 
         $totalAntreanHariIni = Antrean::whereDate('tanggal_kunjungan', today()->toDateString())->count();
@@ -148,6 +158,8 @@ class AntreanController extends Controller
             'pemiliks',
             'hewans',
             'dokters',
+            'kategoriList',
+            'infoKategori',
             'resepsionisList',
             'totalAntreanHariIni',
             'sisaSlot',
@@ -163,16 +175,18 @@ class AntreanController extends Controller
         if ($mode === 'lama' || ($request->filled('id_hewan') && ! $request->filled('nama_hewan'))) {
             $validated = $request->validate([
                 'id_hewan' => ['required', 'exists:hewans,id_hewan'],
-                'id_dokter' => ['required'],
+                'kategori_keluhan' => ['nullable', 'string', 'max:255'],
+                'id_dokter' => ['nullable'],
                 'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
             ]);
 
-            $dokterId = $validated['id_dokter'] === 'auto'
-                ? (new AntreanAllocator())->pilihDokterTersedikit()->getId()
-                : (int) $validated['id_dokter'];
-
-            if (! Dokter::where('id_dokter', $dokterId)->exists()) {
-                return back()->withErrors(['id_dokter' => 'Dokter tidak valid.'])->withInput();
+            $allocator = new AntreanAllocator();
+            if (! empty($validated['kategori_keluhan'])) {
+                $dokter = $allocator->pilihDokterTersedikit($tanggalHariIni, $validated['kategori_keluhan']);
+            } elseif (! empty($validated['id_dokter']) && $validated['id_dokter'] !== 'auto') {
+                $dokter = Dokter::findOrFail((int) $validated['id_dokter']);
+            } else {
+                $dokter = $allocator->pilihDokterTersedikit($tanggalHariIni);
             }
 
             $nomorBerikutnya = (int) (Antrean::whereDate('tanggal_kunjungan', $tanggalHariIni)
@@ -184,7 +198,7 @@ class AntreanController extends Controller
 
             Antrean::create([
                 'id_hewan' => $validated['id_hewan'],
-                'id_dokter' => $dokterId,
+                'id_dokter' => $dokter->getId(),
                 'id_resepsionis' => $idResepsionis,
                 'nomor_antrean' => $nomorBerikutnya,
                 'tanggal_kunjungan' => $tanggalHariIni,
@@ -192,7 +206,7 @@ class AntreanController extends Controller
             ]);
 
             return redirect()->route('resepsionis.antreans.index')
-                ->with('success', "Antrean #{$nomorBerikutnya} berhasil didaftarkan.");
+                ->with('success', "Antrean #{$nomorBerikutnya} berhasil didaftarkan ke {$dokter->nama_dokter} ({$dokter->spesialisasi}).");
         }
 
         // Mode Terpadu: Pemilik (baru / pilih yang ada) + Hewan Baru + langsung masuk Antrean
@@ -205,7 +219,8 @@ class AntreanController extends Controller
             'umur' => ['required', 'integer', 'min:0'],
             'jenis_kelamin' => ['required', Rule::in(['Jantan', 'Betina'])],
             'berat_badan' => ['required', 'numeric', 'min:0.1'],
-            'id_dokter' => ['required'],
+            'kategori_keluhan' => ['required_without:id_dokter', 'nullable', 'string', 'max:255'],
+            'id_dokter' => ['nullable'],
             'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
         ];
 
@@ -243,9 +258,14 @@ class AntreanController extends Controller
                 'berat_badan' => $validated['berat_badan'],
             ]);
 
-            $dokter = $validated['id_dokter'] === 'auto'
-                ? (new AntreanAllocator())->pilihDokterTersedikit()
-                : Dokter::findOrFail((int) $validated['id_dokter']);
+            $allocator = new AntreanAllocator();
+            if (! empty($validated['kategori_keluhan'])) {
+                $dokter = $allocator->pilihDokterTersedikit($tanggalHariIni, $validated['kategori_keluhan']);
+            } elseif (! empty($validated['id_dokter']) && $validated['id_dokter'] !== 'auto') {
+                $dokter = Dokter::findOrFail((int) $validated['id_dokter']);
+            } else {
+                $dokter = $allocator->pilihDokterTersedikit($tanggalHariIni);
+            }
 
             $nomorBerikutnya = (int) (Antrean::whereDate('tanggal_kunjungan', $tanggalHariIni)
                 ->max('nomor_antrean') ?? 0) + 1;
@@ -259,11 +279,11 @@ class AntreanController extends Controller
                 'status' => 'menunggu',
             ]);
 
-            return ['nomor' => $nomorBerikutnya, 'hewan' => $hewan->nama_hewan, 'dokter' => $dokter->nama_dokter];
+            return ['nomor' => $nomorBerikutnya, 'hewan' => $hewan->nama_hewan, 'dokter' => $dokter->nama_dokter, 'kategori' => $dokter->spesialisasi];
         });
 
         return redirect()->route('resepsionis.antreans.index')
-            ->with('success', "Pasien {$result['hewan']} berhasil didaftarkan dan langsung masuk Antrean #{$result['nomor']} ({$result['dokter']}).");
+            ->with('success', "Pasien {$result['hewan']} masuk Antrean #{$result['nomor']} → otomatis diarahkan ke {$result['dokter']} ({$result['kategori']}).");
     }
 
     public function updateStatus(Request $request, Antrean $antrean): RedirectResponse

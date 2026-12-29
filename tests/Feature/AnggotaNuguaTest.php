@@ -39,7 +39,7 @@ class AnggotaNuguaTest extends TestCase
 
         $this->assertDatabaseCount('admins', 1);
         $this->assertDatabaseCount('resepsionis', 2);
-        $this->assertDatabaseCount('dokters', 2);
+        $this->assertDatabaseCount('dokters', 12);
         $this->assertDatabaseCount('kasirs', 2);
         $this->assertDatabaseCount('pemiliks', 3);
         $this->assertDatabaseCount('hewans', 4);
@@ -235,12 +235,12 @@ class AnggotaNuguaTest extends TestCase
         $allocator = new \App\Services\AntreanAllocator();
         $dokterTerpilih = $allocator->pilihDokterTersedikit();
 
-        $this->assertSame(2, $dokterTerpilih->getId());
+        $this->assertSame(3, $dokterTerpilih->getId());
 
         $idAntreanBaru = $allocator->daftarkanOtomatis(2, 1);
         $this->assertDatabaseHas('antreans', [
             'id_antrean' => $idAntreanBaru,
-            'id_dokter' => 2,
+            'id_dokter' => 3,
             'nomor_antrean' => 5,
             'status' => 'menunggu',
         ]);
@@ -415,5 +415,47 @@ class AnggotaNuguaTest extends TestCase
             ->get(route('resepsionis.antreans.index'))
             ->assertOk()
             ->assertSee('Antrean Penuh');
+    }
+
+    public function test_alokasi_dokter_otomatis_sesuai_kategori_dan_jadwal_praktik(): void
+    {
+        $this->seed();
+
+        // Pastikan setiap kategori punya 4 dokter (total 12 dokter)
+        $this->assertSame(4, \App\Models\Dokter::where('spesialisasi', 'Hewan Kecil & Bedah Umum')->count());
+        $this->assertSame(4, \App\Models\Dokter::where('spesialisasi', 'Vaksinasi & Penyakit Dalam')->count());
+        $this->assertSame(4, \App\Models\Dokter::where('spesialisasi', 'Kesehatan Kulit, Gigi & Eksotik')->count());
+
+        $resepsionis = \App\Models\Resepsionis::where('username', 'resepsionis1')->firstOrFail();
+
+        // Selasa pukul 22:15 WIB -> dokter9 (08-15), dokter10 (12-20), dokter11 (09-17) di luar jam,
+        // hanya dokter12 (08:00 - 23:00) yang sedang praktik pada kategori Kesehatan Kulit, Gigi & Eksotik
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 22:15:00'));
+
+        $this->actingAs($resepsionis, 'resepsionis')
+            ->post(route('resepsionis.antreans.store'), [
+                'mode' => 'baru',
+                'nama_pemilik' => 'Rina Kartika',
+                'no_hp' => '081299887766',
+                'alamat' => 'Jl. Dago No. 12',
+                'nama_hewan' => 'Kiki',
+                'jenis_hewan' => 'Kucing',
+                'ras' => 'Anggora',
+                'umur' => 2,
+                'jenis_kelamin' => 'Betina',
+                'berat_badan' => 3.5,
+                'kategori_keluhan' => 'Kesehatan Kulit, Gigi & Eksotik',
+            ])
+            ->assertRedirect(route('resepsionis.antreans.index'));
+
+        $dokter12 = \App\Models\Dokter::where('username', 'dokter12')->firstOrFail();
+        $hewan = \App\Models\Hewan::where('nama_hewan', 'Kiki')->firstOrFail();
+
+        $this->assertDatabaseHas('antreans', [
+            'id_hewan' => $hewan->id_hewan,
+            'id_dokter' => $dokter12->getId(),
+        ]);
+
+        $this->travelBack();
     }
 }

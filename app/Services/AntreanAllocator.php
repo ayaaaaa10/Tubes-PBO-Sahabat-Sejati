@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Dokter;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class AntreanAllocator
@@ -10,12 +11,17 @@ class AntreanAllocator
     /**
      * Memilih dokter dengan jumlah antrean aktif ('menunggu' / 'diperiksa')
      * paling sedikit pada tanggal tertentu.
+     * Jika $spesialisasi diisi, hanya mencari dokter pada kategori tersebut
+     * dan memprioritaskan dokter yang sedang berada dalam jadwal praktik.
      */
-    public function pilihDokterTersedikit(?string $tanggal = null): Dokter
-    {
+    public function pilihDokterTersedikit(
+        ?string $tanggal = null,
+        ?string $spesialisasi = null,
+        ?CarbonInterface $waktu = null
+    ): Dokter {
         $tanggal = $tanggal ?? today()->toDateString();
 
-        $dokter = Dokter::query()
+        $query = Dokter::query()
             ->leftJoin('antreans', function ($join) use ($tanggal): void {
                 $join->on('dokters.id_dokter', '=', 'antreans.id_dokter')
                     ->whereDate('antreans.tanggal_kunjungan', $tanggal)
@@ -34,20 +40,39 @@ class AntreanAllocator
                 'dokters.updated_at'
             )
             ->orderBy('total_antrean_aktif', 'asc')
-            ->orderBy('dokters.id_dokter', 'asc')
-            ->firstOrFail();
+            ->orderBy('dokters.id_dokter', 'asc');
 
-        return $dokter;
+        if ($spesialisasi !== null && $spesialisasi !== '') {
+            $query->where('dokters.spesialisasi', $spesialisasi);
+        }
+
+        $kandidat = $query->get();
+
+        if ($kandidat->isEmpty() && $spesialisasi !== null && $spesialisasi !== '') {
+            return $this->pilihDokterTersedikit($tanggal, null, $waktu);
+        }
+
+        $sedangPraktik = $kandidat->filter(fn (Dokter $d): bool => $d->isDalamJamPraktik($waktu));
+
+        if ($sedangPraktik->isNotEmpty()) {
+            return $sedangPraktik->first();
+        }
+
+        return $kandidat->firstOrFail();
     }
 
     /**
      * Mendaftarkan pasien hewan ke antrean hari ini dan otomatis mengirimnya
      * ke dokter dengan antrean paling sedikit.
      */
-    public function daftarkanOtomatis(int $idHewan, ?int $idResepsionis = null, ?string $tanggal = null): int
-    {
+    public function daftarkanOtomatis(
+        int $idHewan,
+        ?int $idResepsionis = null,
+        ?string $tanggal = null,
+        ?string $spesialisasi = null
+    ): int {
         $tanggal = $tanggal ?? today()->toDateString();
-        $dokter = $this->pilihDokterTersedikit($tanggal);
+        $dokter = $this->pilihDokterTersedikit($tanggal, $spesialisasi);
 
         $nomorBerikutnya = (int) (DB::table('antreans')
             ->whereDate('tanggal_kunjungan', $tanggal)
