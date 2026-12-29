@@ -13,30 +13,173 @@ use Illuminate\View\View;
 
 class PemeriksaanController extends Controller
 {
-    public function indexAntrean(): View
+    private function getWaitingCount(int $dokterId): int
+    {
+        return (int) DB::table('antreans')
+            ->where('id_dokter', $dokterId)
+            ->whereDate('tanggal_kunjungan', today()->toDateString())
+            ->where('status', 'menunggu')
+            ->count();
+    }
+
+    public function indexAntrean(Request $request): View
     {
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
+        $statusFilter = $request->query('status');
+        $search = trim((string) $request->query('q', ''));
 
-        $antreans = DB::table('antreans')
+        $baseQuery = DB::table('antreans')
             ->join('hewans', 'antreans.id_hewan', '=', 'hewans.id_hewan')
             ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
             ->where('antreans.id_dokter', $dokter->getId())
-            ->whereDate('antreans.tanggal_kunjungan', today()->toDateString())
-            ->select(
-                'antreans.*',
-                'hewans.nama_hewan',
-                'hewans.jenis_hewan',
-                'hewans.ras',
-                'pemiliks.nama_pemilik'
-            )
-            ->orderBy('antreans.nomor_antrean')
-            ->get();
+            ->whereDate('antreans.tanggal_kunjungan', today()->toDateString());
+
+        $summary = [
+            'menunggu' => (clone $baseQuery)->where('antreans.status', 'menunggu')->count(),
+            'diperiksa' => (clone $baseQuery)->where('antreans.status', 'diperiksa')->count(),
+            'selesai' => (clone $baseQuery)->where('antreans.status', 'selesai')->count(),
+        ];
+
+        $query = (clone $baseQuery)->select(
+            'antreans.*',
+            'hewans.nama_hewan',
+            'hewans.jenis_hewan',
+            'hewans.ras',
+            'hewans.umur',
+            'hewans.berat_badan',
+            'pemiliks.nama_pemilik',
+            'pemiliks.no_hp as no_hp_pemilik'
+        );
+
+        if (in_array($statusFilter, ['menunggu', 'diperiksa', 'selesai'], true)) {
+            $query->where('antreans.status', $statusFilter);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('hewans.nama_hewan', 'like', "%{$search}%")
+                    ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%");
+            });
+        }
+
+        $antreans = $query->orderBy('antreans.nomor_antrean')->get();
 
         return view('dokter.antrean', [
             'dokter' => $dokter,
             'antreans' => $antreans,
+            'summary' => $summary,
+            'statusFilter' => $statusFilter,
+            'search' => $search,
+            'waitingCount' => $summary['menunggu'],
         ]);
+    }
+
+    public function indexRiwayat(Request $request): View
+    {
+        /** @var Dokter $dokter */
+        $dokter = Auth::guard('dokter')->user();
+        $search = trim((string) $request->query('q', ''));
+
+        $query = DB::table('pemeriksaans')
+            ->join('hewans', 'pemeriksaans.id_hewan', '=', 'hewans.id_hewan')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->where('pemeriksaans.id_dokter', $dokter->getId())
+            ->select(
+                'pemeriksaans.*',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'pemiliks.nama_pemilik'
+            );
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('hewans.nama_hewan', 'like', "%{$search}%")
+                    ->orWhere('pemeriksaans.diagnosa', 'like', "%{$search}%")
+                    ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%");
+            });
+        }
+
+        return view('dokter.riwayat-index', [
+            'dokter' => $dokter,
+            'pemeriksaans' => $query->orderByDesc('pemeriksaans.tanggal_periksa')->orderByDesc('pemeriksaans.id_pemeriksaan')->get(),
+            'search' => $search,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
+        ]);
+    }
+
+    public function indexPasien(Request $request): View
+    {
+        /** @var Dokter $dokter */
+        $dokter = Auth::guard('dokter')->user();
+        $search = trim((string) $request->query('q', ''));
+
+        $query = DB::table('hewans')
+            ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
+            ->leftJoin('pemeriksaans', 'hewans.id_hewan', '=', 'pemeriksaans.id_hewan')
+            ->select(
+                'hewans.*',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik',
+                DB::raw('COUNT(pemeriksaans.id_pemeriksaan) as total_periksa')
+            )
+            ->groupBy(
+                'hewans.id_hewan',
+                'hewans.id_pemilik',
+                'hewans.nama_hewan',
+                'hewans.jenis_hewan',
+                'hewans.ras',
+                'hewans.umur',
+                'hewans.jenis_kelamin',
+                'hewans.berat_badan',
+                'hewans.created_at',
+                'hewans.updated_at',
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp'
+            );
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('hewans.nama_hewan', 'like', "%{$search}%")
+                    ->orWhere('pemiliks.nama_pemilik', 'like', "%{$search}%")
+                    ->orWhere('hewans.jenis_hewan', 'like', "%{$search}%");
+            });
+        }
+
+        return view('dokter.pasien-index', [
+            'dokter' => $dokter,
+            'hewans' => $query->orderBy('hewans.nama_hewan')->get(),
+            'search' => $search,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
+        ]);
+    }
+
+    public function showJadwal(): View
+    {
+        /** @var Dokter $dokter */
+        $dokter = Auth::guard('dokter')->user();
+
+        return view('dokter.jadwal', [
+            'dokter' => $dokter,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
+        ]);
+    }
+
+    public function updateJadwal(Request $request): RedirectResponse
+    {
+        /** @var Dokter $dokter */
+        $dokter = Auth::guard('dokter')->user();
+
+        $validated = $request->validate([
+            'jadwal_praktik' => ['required', 'string', 'max:255'],
+        ]);
+
+        $dokter->aturJadwal($validated['jadwal_praktik']);
+
+        return redirect()
+            ->route('dokter.jadwal.index')
+            ->with('success', 'Jadwal praktik berhasil diperbarui.');
     }
 
     public function riwayatHewan(int $id_hewan): View
@@ -47,15 +190,23 @@ class PemeriksaanController extends Controller
         $hewan = DB::table('hewans')
             ->join('pemiliks', 'hewans.id_pemilik', '=', 'pemiliks.id_pemilik')
             ->where('hewans.id_hewan', $id_hewan)
-            ->select('hewans.*', 'pemiliks.nama_pemilik', 'pemiliks.no_hp')
+            ->select('hewans.*', 'pemiliks.nama_pemilik', 'pemiliks.no_hp', 'pemiliks.alamat')
             ->firstOrFail();
 
-        $riwayat = Pemeriksaan::query()
-            ->where('id_hewan', $id_hewan)
-            ->orderByDesc('tanggal_periksa')
+        $riwayat = DB::table('pemeriksaans')
+            ->join('dokters', 'pemeriksaans.id_dokter', '=', 'dokters.id_dokter')
+            ->where('pemeriksaans.id_hewan', $id_hewan)
+            ->select('pemeriksaans.*', 'dokters.nama_dokter', 'dokters.spesialisasi')
+            ->orderByDesc('pemeriksaans.tanggal_periksa')
+            ->orderByDesc('pemeriksaans.id_pemeriksaan')
             ->get();
 
-        return view('dokter.riwayat', compact('dokter', 'hewan', 'riwayat'));
+        return view('dokter.riwayat', [
+            'dokter' => $dokter,
+            'hewan' => $hewan,
+            'riwayat' => $riwayat,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
+        ]);
     }
 
     public function create(int $id_antrean): View
@@ -76,7 +227,9 @@ class PemeriksaanController extends Controller
                 'hewans.umur',
                 'hewans.jenis_kelamin',
                 'hewans.berat_badan',
-                'pemiliks.nama_pemilik'
+                'pemiliks.nama_pemilik',
+                'pemiliks.no_hp as no_hp_pemilik',
+                'pemiliks.alamat as alamat_pemilik'
             )
             ->firstOrFail();
 
@@ -84,17 +237,21 @@ class PemeriksaanController extends Controller
             DB::table('antreans')
                 ->where('id_antrean', $id_antrean)
                 ->update(['status' => 'diperiksa', 'updated_at' => now()]);
+            $antrean->status = 'diperiksa';
         }
 
-        $riwayat = Pemeriksaan::query()
-            ->where('id_hewan', $antrean->id_hewan)
-            ->orderByDesc('tanggal_periksa')
+        $riwayat = DB::table('pemeriksaans')
+            ->join('dokters', 'pemeriksaans.id_dokter', '=', 'dokters.id_dokter')
+            ->where('pemeriksaans.id_hewan', $antrean->id_hewan)
+            ->select('pemeriksaans.*', 'dokters.nama_dokter')
+            ->orderByDesc('pemeriksaans.tanggal_periksa')
             ->get();
 
         return view('dokter.pemeriksaan-form', [
             'dokter' => $dokter,
             'antrean' => $antrean,
             'riwayat' => $riwayat,
+            'waitingCount' => $this->getWaitingCount($dokter->getId()),
         ]);
     }
 
@@ -134,6 +291,6 @@ class PemeriksaanController extends Controller
 
         return redirect()
             ->route('dokter.antrean.index')
-            ->with('success', 'Hasil pemeriksaan berhasil disimpan.');
+            ->with('success', 'Hasil pemeriksaan berhasil disimpan dan diteruskan ke kasir.');
     }
 }

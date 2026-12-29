@@ -116,6 +116,29 @@ class AnggotaNuguaTest extends TestCase
             ->get(route('dokter.antrean.index'))
             ->assertOk();
 
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.riwayat.index'))
+            ->assertOk();
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.pasien.index'))
+            ->assertOk();
+
+        $this->actingAs($dokter, 'dokter')
+            ->get(route('dokter.jadwal.index'))
+            ->assertOk();
+
+        $this->actingAs($dokter, 'dokter')
+            ->put(route('dokter.jadwal.update'), [
+                'jadwal_praktik' => 'Senin - Sabtu, 09:00 - 17:00',
+            ])
+            ->assertRedirect(route('dokter.jadwal.index'));
+
+        $this->assertDatabaseHas('dokters', [
+            'id_dokter' => $dokter->id_dokter,
+            'jadwal_praktik' => 'Senin - Sabtu, 09:00 - 17:00',
+        ]);
+
         // Antrean #2 milik dokter1 (status awal: menunggu)
         $this->actingAs($dokter, 'dokter')
             ->post(route('dokter.pemeriksaan.store', 2), [

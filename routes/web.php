@@ -16,6 +16,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(function () {
     Route::get('/antrean', [DokterPemeriksaanController::class, 'indexAntrean'])->name('antrean.index');
+    Route::get('/riwayat', [DokterPemeriksaanController::class, 'indexRiwayat'])->name('riwayat.index');
+    Route::get('/pasien', [DokterPemeriksaanController::class, 'indexPasien'])->name('pasien.index');
+    Route::get('/jadwal', [DokterPemeriksaanController::class, 'showJadwal'])->name('jadwal.index');
+    Route::put('/jadwal', [DokterPemeriksaanController::class, 'updateJadwal'])->name('jadwal.update');
     Route::get('/hewan/{id_hewan}/riwayat', [DokterPemeriksaanController::class, 'riwayatHewan'])->name('riwayat.hewan');
     Route::get('/pemeriksaan/{id_antrean}/create', [DokterPemeriksaanController::class, 'create'])->name('pemeriksaan.create');
     Route::post('/pemeriksaan/{id_antrean}', [DokterPemeriksaanController::class, 'store'])->name('pemeriksaan.store');
