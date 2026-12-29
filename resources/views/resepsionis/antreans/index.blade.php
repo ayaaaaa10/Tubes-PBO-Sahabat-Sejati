@@ -47,7 +47,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
-                    @forelse ($antreans as$antrean)
+                    @forelse ($antreans as $antrean)
                         @php
                             $badgeClass = match ($antrean->status) {
                                 'menunggu' => 'bg-amber-100 text-amber-800',
