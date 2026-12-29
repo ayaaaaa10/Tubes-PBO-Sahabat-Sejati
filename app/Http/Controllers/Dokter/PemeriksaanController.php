@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dokter;
 use App\Http\Controllers\Controller;
 use App\Models\Dokter;
 use App\Models\Pemeriksaan;
+use App\Models\PermintaanJadwal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -160,8 +161,36 @@ class PemeriksaanController extends Controller
         /** @var Dokter $dokter */
         $dokter = Auth::guard('dokter')->user();
 
+        $semuaDokter = Dokter::query()
+            ->leftJoin('antreans', function ($join): void {
+                $join->on('dokters.id_dokter', '=', 'antreans.id_dokter')
+                    ->whereDate('antreans.tanggal_kunjungan', today()->toDateString())
+                    ->whereIn('antreans.status', ['menunggu', 'diperiksa']);
+            })
+            ->select('dokters.*', DB::raw('COUNT(antreans.id_antrean) as antrean_aktif'))
+            ->groupBy(
+                'dokters.id_dokter',
+                'dokters.username',
+                'dokters.password',
+                'dokters.nama_dokter',
+                'dokters.no_hp',
+                'dokters.spesialisasi',
+                'dokters.jadwal_praktik',
+                'dokters.created_at',
+                'dokters.updated_at'
+            )
+            ->orderBy('dokters.id_dokter')
+            ->get();
+
+        $riwayatPermintaan = PermintaanJadwal::query()
+            ->where('id_dokter', $dokter->getId())
+            ->orderByDesc('id_permintaan')
+            ->get();
+
         return view('dokter.jadwal', [
             'dokter' => $dokter,
+            'semuaDokter' => $semuaDokter,
+            'riwayatPermintaan' => $riwayatPermintaan,
             'waitingCount' => $this->getWaitingCount($dokter->getId()),
         ]);
     }
@@ -172,14 +201,21 @@ class PemeriksaanController extends Controller
         $dokter = Auth::guard('dokter')->user();
 
         $validated = $request->validate([
-            'jadwal_praktik' => ['required', 'string', 'max:255'],
+            'jadwal_baru' => ['required', 'string', 'max:255'],
+            'alasan' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $dokter->aturJadwal($validated['jadwal_praktik']);
+        PermintaanJadwal::create([
+            'id_dokter' => $dokter->getId(),
+            'jadwal_lama' => $dokter->jadwal_praktik,
+            'jadwal_baru' => $validated['jadwal_baru'],
+            'alasan' => $validated['alasan'] ?? null,
+            'status' => 'menunggu',
+        ]);
 
         return redirect()
             ->route('dokter.jadwal.index')
-            ->with('success', 'Jadwal praktik berhasil diperbarui.');
+            ->with('success', 'Permintaan perubahan jadwal berhasil dikirim ke Admin untuk persetujuan.');
     }
 
     public function riwayatHewan(int $id_hewan): View

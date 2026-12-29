@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Admin\PemeriksaanController as AdminPemeriksaanController;
+use App\Http\Controllers\Admin\PermintaanJadwalController as AdminPermintaanJadwalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dokter\PemeriksaanController as DokterPemeriksaanController;
 use App\Http\Controllers\Kasir\PembayaranController as KasirPembayaranController;
@@ -37,4 +38,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
     Route::delete('/pembayaran/{pembayaran}', [AdminPembayaranController::class, 'destroy'])->name('pembayaran.destroy');
     Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/permintaan-jadwal', [AdminPermintaanJadwalController::class, 'index'])->name('permintaan-jadwal.index');
+    Route::patch('/permintaan-jadwal/{permintaan}/setujui', [AdminPermintaanJadwalController::class, 'setujui'])->name('permintaan-jadwal.setujui');
+    Route::patch('/permintaan-jadwal/{permintaan}/tolak', [AdminPermintaanJadwalController::class, 'tolak'])->name('permintaan-jadwal.tolak');
 });

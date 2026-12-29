@@ -126,17 +126,26 @@ class AnggotaNuguaTest extends TestCase
 
         $this->actingAs($dokter, 'dokter')
             ->get(route('dokter.jadwal.index'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Drh. Nadia Putri');
 
         $this->actingAs($dokter, 'dokter')
             ->put(route('dokter.jadwal.update'), [
-                'jadwal_praktik' => 'Senin - Sabtu, 09:00 - 17:00',
+                'jadwal_baru' => 'Senin - Sabtu, 09:00 - 17:00',
+                'alasan' => 'Penyesuaian jam praktik',
             ])
             ->assertRedirect(route('dokter.jadwal.index'));
 
+        $this->assertDatabaseHas('permintaan_jadwals', [
+            'id_dokter' => $dokter->id_dokter,
+            'jadwal_baru' => 'Senin - Sabtu, 09:00 - 17:00',
+            'status' => 'menunggu',
+        ]);
+
+        // Jadwal dokter belum berubah sebelum Admin menyetujui
         $this->assertDatabaseHas('dokters', [
             'id_dokter' => $dokter->id_dokter,
-            'jadwal_praktik' => 'Senin - Sabtu, 09:00 - 17:00',
+            'jadwal_praktik' => 'Senin - Jumat, 08:00 - 15:00',
         ]);
 
         // Antrean #2 milik dokter1 (status awal: menunggu)
@@ -177,5 +186,36 @@ class AnggotaNuguaTest extends TestCase
             'application/pdf',
             strtolower((string) $response->headers->get('Content-Type'))
         );
+    }
+
+    public function test_sistem_otomatis_mengirim_antrean_ke_dokter_dengan_antrean_tersedikit(): void
+    {
+        $this->seed();
+
+        // Seeder: dokter1 punya 1 antrean menunggu (#2), dokter2 punya 1 antrean menunggu (#3).
+        // Tambahkan 1 antrean lagi ke dokter1 sehingga dokter1=2, dokter2=1.
+        \Illuminate\Support\Facades\DB::table('antreans')->insert([
+            'id_hewan' => 2,
+            'id_dokter' => 1,
+            'id_resepsionis' => 1,
+            'nomor_antrean' => 4,
+            'tanggal_kunjungan' => today()->toDateString(),
+            'status' => 'menunggu',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $allocator = new \App\Services\AntreanAllocator();
+        $dokterTerpilih = $allocator->pilihDokterTersedikit();
+
+        $this->assertSame(2, $dokterTerpilih->getId());
+
+        $idAntreanBaru = $allocator->daftarkanOtomatis(2, 1);
+        $this->assertDatabaseHas('antreans', [
+            'id_antrean' => $idAntreanBaru,
+            'id_dokter' => 2,
+            'nomor_antrean' => 5,
+            'status' => 'menunggu',
+        ]);
     }
 }
