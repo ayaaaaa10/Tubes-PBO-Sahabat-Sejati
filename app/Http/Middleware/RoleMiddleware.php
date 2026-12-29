@@ -19,6 +19,13 @@ class RoleMiddleware
             }
         }
 
+        foreach (['admin', 'resepsionis', 'dokter', 'kasir'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                Auth::shouldUse($guard);
+                abort(403, 'Anda tidak memiliki izin mengakses halaman ini.');
+            }
+        }
+
         return redirect()->route('login');
     }
 }

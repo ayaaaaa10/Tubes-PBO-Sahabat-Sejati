@@ -50,133 +50,140 @@
     <title>{{ $errorCode }} — {{ $errorTitle }} | Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col justify-between p-4 sm:p-6">
-    <header class="max-w-3xl w-full mx-auto flex items-center justify-between pt-2">
-        <a href="{{ $portalUrl }}" class="inline-flex items-center gap-2.5 group">
-            <img src="{{ asset('images/logo-sahabat-sejati.jpg') }}" alt="Logo Klinik Hewan Sahabat Sejati" class="w-9 h-9 rounded-lg border border-[#E2E8F0] object-cover bg-white">
-            <div>
-                <span class="font-display font-bold text-sm text-[#0F172A] block leading-tight group-hover:text-[#1D4ED8] transition-colors">Sahabat Sejati</span>
-                <span class="text-[11px] text-[#64748B]">Klinik Hewan Operasional</span>
-            </div>
-        </a>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-semibold tabular-nums">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]"></span>
-            HTTP {{ $errorCode }}
-        </span>
-    </header>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col justify-center items-center p-4 sm:p-8 relative overflow-x-hidden">
+    {{-- Latar titik halus seperti gaya referensi --}}
+    <div class="pointer-events-none fixed inset-0 opacity-40" style="background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 20px 20px;"></div>
 
-    <main class="max-w-3xl w-full mx-auto my-8">
-        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-                <div class="space-y-2.5 max-w-xl">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#64748B]">
-                        @yield('badge', 'Status Sistem')
+    <div class="relative w-full max-w-4xl my-4">
+        {{-- Kartu Window Utama bergaya Browser Mockup --}}
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl overflow-visible shadow-sm">
+            {{-- Top Window Bar --}}
+            <div class="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] rounded-t-2xl flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="w-3 h-3 rounded-full bg-[#EF4444]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#22C55E]"></span>
+                </div>
+
+                <div class="flex-1 max-w-md mx-auto">
+                    <div class="px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[11px] text-[#64748B] truncate text-center font-mono">
+                        sahabat-sejati.local{{ $requestPath }}
                     </div>
-                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
-                        @yield('heading')
+                </div>
+
+                <a href="{{ $portalUrl }}" class="inline-flex items-center gap-2 shrink-0">
+                    <img src="{{ asset('images/logo-sahabat-sejati.jpg') }}" alt="Logo Klinik" class="w-6 h-6 rounded-md border border-[#E2E8F0] object-cover bg-white">
+                    <span class="hidden sm:inline font-display font-bold text-xs text-[#0F172A]">Sahabat Sejati</span>
+                </a>
+            </div>
+
+            {{-- Konten Tengah + Floating Status Card --}}
+            <div class="p-6 sm:p-10 relative">
+                {{-- Hero Angka Besar Terpusat --}}
+                <div class="text-center max-w-xl mx-auto">
+                    <div class="font-display text-6xl sm:text-7xl font-bold tracking-tight text-[#0F172A] leading-none tabular-nums">
+                        {{ $errorCode }}
+                    </div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold text-[#1D4ED8] mt-2">
+                        @yield('subtitle', $errorTitle)
                     </h1>
-                    <p class="text-sm text-[#64748B] leading-relaxed">
+                    <p class="text-sm text-[#64748B] mt-2.5 leading-relaxed">
                         @yield('message')
                     </p>
                 </div>
 
-                {{-- Interaktif: Kartu status kode error yang bisa diklik untuk cek ulang --}}
-                <button type="button" id="code-badge-btn" title="Klik untuk melihat animasi cek status"
-                        class="shrink-0 w-24 h-24 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex flex-col items-center justify-center text-[#1D4ED8] hover:bg-[#DBEAFE] transition-colors cursor-pointer select-none">
-                    <span class="font-display text-3xl font-bold tabular-nums leading-none">{{ $errorCode }}</span>
-                    <span id="code-badge-sub" class="text-[10px] font-semibold uppercase tracking-wider mt-1.5 text-[#1E40AF]">Klik Cek</span>
-                </button>
-            </div>
+                {{-- Area 2 Kolom: Kartu Info Kiri + Floating Status Card Kanan --}}
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    {{-- Kartu Kiri: Ilustrasi Status + Pesan Singkat + Aksi --}}
+                    <div class="lg:col-span-7 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+                                @yield('icon')
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold text-[#0F172A]">@yield('heading')</div>
+                                <div class="text-xs text-[#64748B] mt-1 leading-relaxed">@yield('hint', 'Gunakan tombol aksi di bawah untuk melanjutkan pekerjaan Anda di portal.')</div>
+                                <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-[11px] font-medium">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span id="status-pill-text">@yield('pill', 'Silakan coba beberapa saat lagi atau kembali ke portal')</span>
+                                </div>
+                            </div>
+                        </div>
 
-            {{-- Slot konten interaktif khusus per halaman error (countdown, filter rute, dll) --}}
-            @hasSection('interactive')
-                @yield('interactive')
-            @endif
+                        @hasSection('interactive')
+                            @yield('interactive')
+                        @endif
 
-            {{-- Tombol Aksi Utama --}}
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                <a href="{{ $portalUrl }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-medium transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-                    </svg>
-                    {{ $portalLabel }}
-                </a>
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <a href="{{ $portalUrl }}"
+                               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors">
+                                {{ $portalLabel }}
+                            </a>
+                            <button type="button" onclick="if (history.length > 1) { history.back(); } else { window.location.href = '{{ $portalUrl }}'; }"
+                                    class="px-3.5 py-2 rounded-lg bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-medium transition-colors cursor-pointer">
+                                Kembali
+                            </button>
+                            <button type="button" onclick="window.location.reload()"
+                                    class="px-3.5 py-2 rounded-lg bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-medium transition-colors cursor-pointer">
+                                Muat Ulang
+                            </button>
+                        </div>
+                    </div>
 
-                <button type="button" onclick="if (history.length > 1) { history.back(); } else { window.location.href = '{{ $portalUrl }}'; }"
-                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-medium transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
-                    </svg>
-                    Halaman Sebelumnya
-                </button>
+                    {{-- Kartu Kanan: Status Checklist Interaktif (mirip Server Status di referensi) --}}
+                    <div class="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-display text-sm font-bold text-[#0F172A]">Status Sistem</span>
+                            <span class="w-7 h-7 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-bold">!</span>
+                        </div>
 
-                <button type="button" id="refresh-page-btn" onclick="window.location.reload()"
-                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-medium transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
-                    </svg>
-                    Muat Ulang
-                </button>
-            </div>
+                        <div class="space-y-2.5">
+                            @yield('status_list')
+                        </div>
 
-            {{-- Navigasi Cepat Interaktif dengan Filter Pencarian --}}
-            <div class="pt-5 border-t border-[#E2E8F0] space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Navigasi Cepat Portal</h2>
-                    <div class="relative sm:w-64">
-                        <input type="text" id="shortcut-filter" placeholder="Cari halaman tujuan..."
-                               class="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] pl-8 pr-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
-                        <svg class="w-3.5 h-3.5 text-[#94A3B8] absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-                        </svg>
+                        <p id="status-tip" class="mt-3 text-[11px] text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2">
+                            Klik salah satu indikator di atas untuk melihat penjelasan singkat.
+                        </p>
                     </div>
                 </div>
 
-                <div id="shortcut-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    @foreach ($shortcuts as $item)
-                        <a href="{{ $item['url'] }}" data-label="{{ strtolower($item['label'] . ' ' . $item['desc']) }}"
-                           class="shortcut-item p-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] transition-colors flex items-center justify-between gap-3 group">
-                            <div class="min-w-0">
-                                <div class="text-xs font-semibold text-[#0F172A] group-hover:text-[#1D4ED8] truncate">{{ $item['label'] }}</div>
-                                <div class="text-[11px] text-[#64748B] truncate mt-0.5">{{ $item['desc'] }}</div>
-                            </div>
-                            <svg class="w-4 h-4 text-[#94A3B8] group-hover:text-[#1D4ED8] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
-                            </svg>
-                        </a>
-                    @endforeach
-                </div>
-                <p id="shortcut-empty" class="hidden text-xs text-[#64748B] py-2">Tidak ada halaman yang cocok dengan kata kunci tersebut.</p>
-            </div>
+                {{-- Navigasi Cepat + Filter Interaktif --}}
+                <div class="mt-6 pt-5 border-t border-[#E2E8F0] space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Navigasi Cepat Portal</span>
+                        <input type="text" id="shortcut-filter" placeholder="Cari halaman tujuan..."
+                               class="sm:w-60 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                    </div>
 
-            {{-- Panel Diagnostik Teknis Interaktif (Expand/Collapse + Salin) --}}
-            <div class="pt-3 border-t border-[#E2E8F0]">
-                <div class="flex items-center justify-between">
-                    <button type="button" id="toggle-diag-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer">
-                        <svg id="diag-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
-                        </svg>
-                        Detail Teknis untuk Pelaporan
-                    </button>
-                    <button type="button" id="copy-diag-btn" class="text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer">
-                        Salin Detail
-                    </button>
+                    <div id="shortcut-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        @foreach ($shortcuts as $item)
+                            <a href="{{ $item['url'] }}" data-label="{{ strtolower($item['label'] . ' ' . $item['desc']) }}"
+                               class="shortcut-item px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] transition-colors flex items-center justify-between gap-3 group">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-[#0F172A] group-hover:text-[#1D4ED8] truncate">{{ $item['label'] }}</div>
+                                    <div class="text-[11px] text-[#64748B] truncate">{{ $item['desc'] }}</div>
+                                </div>
+                                <svg class="w-4 h-4 text-[#94A3B8] group-hover:text-[#1D4ED8] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                                </svg>
+                            </a>
+                        @endforeach
+                    </div>
+                    <p id="shortcut-empty" class="hidden text-xs text-[#64748B]">Tidak ada halaman yang cocok.</p>
                 </div>
 
-                <div id="diag-panel" class="hidden mt-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#475569] space-y-1">
-                    <div><span class="text-[#64748B]">Kode HTTP :</span> {{ $errorCode }} ({{ $errorTitle }})</div>
-                    <div><span class="text-[#64748B]">Path URL  :</span> {{ $requestPath }}</div>
-                    <div><span class="text-[#64748B]">Metode    :</span> {{ request()->method() }}</div>
-                    <div><span class="text-[#64748B]">Waktu     :</span> {{ $timestamp }}</div>
+                {{-- Footer Detail Teknis --}}
+                <div class="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                    <span class="font-mono">HTTP {{ $errorCode }} • {{ request()->method() }} {{ $requestPath }} • {{ $timestamp }}</span>
+                    <button type="button" id="copy-diag-btn" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer">
+                        Salin Detail Error
+                    </button>
                 </div>
             </div>
         </div>
-    </main>
-
-    <footer class="max-w-3xl w-full mx-auto text-center text-xs text-[#94A3B8] pb-2">
-        Klinik Hewan Sahabat Sejati • Sistem Informasi Operasional
-    </footer>
+    </div>
 
     <script>
         (function () {
@@ -197,15 +204,12 @@
                 });
             }
 
-            const toggleBtn = document.getElementById('toggle-diag-btn');
-            const diagPanel = document.getElementById('diag-panel');
-            const chevron = document.getElementById('diag-chevron');
-            if (toggleBtn && diagPanel) {
-                toggleBtn.addEventListener('click', function () {
-                    const open = diagPanel.classList.toggle('hidden');
-                    if (chevron) chevron.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
+            const statusTip = document.getElementById('status-tip');
+            document.querySelectorAll('[data-tip]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (statusTip) statusTip.textContent = btn.getAttribute('data-tip');
                 });
-            }
+            });
 
             const copyBtn = document.getElementById('copy-diag-btn');
             if (copyBtn) {
@@ -214,20 +218,9 @@
                     if (navigator.clipboard) {
                         navigator.clipboard.writeText(text).then(function () {
                             copyBtn.textContent = 'Tersalin!';
-                            setTimeout(function () { copyBtn.textContent = 'Salin Detail'; }, 2000);
+                            setTimeout(function () { copyBtn.textContent = 'Salin Detail Error'; }, 2000);
                         });
                     }
-                });
-            }
-
-            const badgeBtn = document.getElementById('code-badge-btn');
-            const badgeSub = document.getElementById('code-badge-sub');
-            if (badgeBtn && badgeSub) {
-                const states = ['Klik Cek', 'Status: {{ $errorCode }}', 'Siap Navigasi'];
-                let idx = 0;
-                badgeBtn.addEventListener('click', function () {
-                    idx = (idx + 1) % states.length;
-                    badgeSub.textContent = states[idx];
                 });
             }
         })();
