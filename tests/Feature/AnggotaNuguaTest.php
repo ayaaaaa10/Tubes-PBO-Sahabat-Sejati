@@ -445,6 +445,7 @@ class AnggotaNuguaTest extends TestCase
                 'jenis_kelamin' => 'Betina',
                 'berat_badan' => 3.5,
                 'kategori_keluhan' => 'Kesehatan Kulit, Gigi & Eksotik',
+                'keluhan_awal' => 'Gatal dan bulu rontok',
             ])
             ->assertRedirect(route('resepsionis.antreans.index'));
 
@@ -454,7 +455,20 @@ class AnggotaNuguaTest extends TestCase
         $this->assertDatabaseHas('antreans', [
             'id_hewan' => $hewan->id_hewan,
             'id_dokter' => $dokter10->getId(),
+            'keluhan_awal' => 'Gatal dan bulu rontok',
         ]);
+
+        // Dokter bisa langsung melihat keluhan awal di daftar antrean & form pemeriksaan
+        $this->actingAs($dokter10, 'dokter')
+            ->get(route('dokter.antrean.index'))
+            ->assertOk()
+            ->assertSee('Gatal dan bulu rontok');
+
+        $antrean = \App\Models\Antrean::where('id_hewan', $hewan->id_hewan)->firstOrFail();
+        $this->actingAs($dokter10, 'dokter')
+            ->get(route('dokter.pemeriksaan.create', $antrean->id_antrean))
+            ->assertOk()
+            ->assertSee('Gatal dan bulu rontok');
 
         $this->travelBack();
     }

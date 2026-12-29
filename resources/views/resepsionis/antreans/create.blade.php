@@ -160,6 +160,16 @@
                     </p>
                 </div>
 
+                <div>
+                    <label for="keluhan_awal" class="block text-xs font-medium text-[#0F172A] mb-1">Keluhan Awal Pasien (Opsional)</label>
+                    <textarea id="keluhan_awal" name="keluhan_awal" rows="2"
+                              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                              placeholder="Contoh: Kucing lemas sejak kemarin, tidak mau makan, muntah 2x...">{{ old('keluhan_awal') }}</textarea>
+                    <p class="text-[11px] text-[#64748B] mt-1">
+                        Keluhan ini langsung tampil di layar Dokter sebelum pemeriksaan dimulai agar estimasi waktu konsultasi lebih singkat.
+                    </p>
+                </div>
+
                 @if (\Illuminate\Support\Facades\Auth::guard('admin')->check())
                     <div>
                         <label for="id_resepsionis" class="block text-xs font-medium text-[#0F172A] mb-1">Resepsionis Jaga (Opsional)</label>

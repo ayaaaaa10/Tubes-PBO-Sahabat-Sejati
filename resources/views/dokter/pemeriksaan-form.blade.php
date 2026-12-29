@@ -32,11 +32,16 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 bg-white border border-[#E5E7EB] rounded-xl p-6">
                     <h3 class="font-display font-bold text-base text-[#111827] mb-4">Form Hasil Pemeriksaan</h3>
+                    @if (! empty($antrean->keluhan_awal))
+                        <div class="mb-4 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E40AF]">
+                            <span class="font-semibold">Keluhan Awal (dari Resepsionis):</span> {{ $antrean->keluhan_awal }}
+                        </div>
+                    @endif
                     <form method="POST" action="{{ route('dokter.pemeriksaan.store', $antrean->id_antrean) }}" class="space-y-4">
                         @csrf
                         <div>
                             <label for="keluhan" class="block text-xs font-medium text-[#374151] mb-1.5">Keluhan Utama</label>
-                            <textarea id="keluhan" name="keluhan" rows="3" required class="w-full rounded-lg border border-[#D1D5DB] p-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#18181B]" placeholder="Jelaskan keluhan hewan...">{{ old('keluhan') }}</textarea>
+                            <textarea id="keluhan" name="keluhan" rows="3" required class="w-full rounded-lg border border-[#D1D5DB] p-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#18181B]" placeholder="Jelaskan keluhan hewan...">{{ old('keluhan', $antrean->keluhan_awal) }}</textarea>
                         </div>
                         <div>
                             <label for="diagnosa" class="block text-xs font-medium text-[#374151] mb-1.5">Diagnosa Dokter</label>

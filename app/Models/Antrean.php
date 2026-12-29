@@ -20,6 +20,7 @@ class Antrean extends Model
         'nomor_antrean',
         'tanggal_kunjungan',
         'status',
+        'keluhan_awal',
     ];
 
     protected $casts = [

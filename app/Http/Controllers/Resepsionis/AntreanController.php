@@ -179,6 +179,7 @@ class AntreanController extends Controller
             $validated = $request->validate([
                 'id_hewan' => ['required', 'exists:hewans,id_hewan'],
                 'kategori_keluhan' => ['nullable', 'string', 'max:255'],
+                'keluhan_awal' => ['nullable', 'string', 'max:1000'],
                 'id_dokter' => ['nullable'],
                 'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
             ]);
@@ -206,6 +207,7 @@ class AntreanController extends Controller
                 'nomor_antrean' => $nomorBerikutnya,
                 'tanggal_kunjungan' => $tanggalHariIni,
                 'status' => 'menunggu',
+                'keluhan_awal' => $validated['keluhan_awal'] ?? null,
             ]);
 
             return redirect()->route('resepsionis.antreans.index')
@@ -223,6 +225,7 @@ class AntreanController extends Controller
             'jenis_kelamin' => ['required', Rule::in(['Jantan', 'Betina'])],
             'berat_badan' => ['required', 'numeric', 'min:0.1'],
             'kategori_keluhan' => ['required_without:id_dokter', 'nullable', 'string', 'max:255'],
+            'keluhan_awal' => ['nullable', 'string', 'max:1000'],
             'id_dokter' => ['nullable'],
             'id_resepsionis' => ['nullable', 'exists:resepsionis,id_resepsionis'],
         ];
@@ -280,6 +283,7 @@ class AntreanController extends Controller
                 'nomor_antrean' => $nomorBerikutnya,
                 'tanggal_kunjungan' => $tanggalHariIni,
                 'status' => 'menunggu',
+                'keluhan_awal' => $validated['keluhan_awal'] ?? null,
             ]);
 
             return ['nomor' => $nomorBerikutnya, 'hewan' => $hewan->nama_hewan, 'dokter' => $dokter->nama_dokter, 'kategori' => $dokter->spesialisasi];
