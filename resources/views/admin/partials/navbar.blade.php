@@ -6,8 +6,8 @@
     </div>
 
     <div class="flex items-center gap-2.5">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
-            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
             Admin Klinik
         </span>
         <form method="POST" action="{{ route('logout') }}">

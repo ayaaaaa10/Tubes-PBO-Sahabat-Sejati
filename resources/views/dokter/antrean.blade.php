@@ -3,20 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antrean Dokter — Sahabat Sejati</title>
+    <title>Dashboard Dokter — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
-        @include('dokter.partials.navbar', ['pageTitle' => 'Antrean Hari Ini', 'showRefresh' => true])
+        @include('dokter.partials.navbar', ['pageTitle' => 'Dashboard & Antrean Hari Ini', 'showRefresh' => true])
 
         <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full space-y-6">
-            <div>
-                <h1 class="font-display text-2xl font-bold text-slate-900">Selamat Bertugas, {{ $dokter->getNama() }}</h1>
-                <p class="text-sm text-slate-500 mt-0.5">Kelola antrean aktif dan pantau rekap pasien yang sudah selesai diperiksa hari ini.</p>
-            </div>
+            <section class="bg-blue-700 text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">{{ today()->translatedFormat('l, d F Y') }}</p>
+                    <h1 class="font-display text-2xl font-bold mt-1">Selamat Bertugas, {{ $dokter->getNama() }}</h1>
+                    <p class="text-sm text-blue-100 mt-1">Anda memiliki <strong class="text-white tabular-nums">{{ $summary['menunggu'] }}</strong> pasien menunggu dan <strong class="text-white tabular-nums">{{ $summary['sudah_dicek'] }}</strong> pasien selesai diperiksa hari ini.</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <a href="{{ route('dokter.pasien.index') }}" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                        Cari Rekam Medis
+                    </a>
+                    <a href="{{ route('dokter.jadwal.index') }}" class="px-4 py-2 rounded-lg bg-white text-blue-700 hover:bg-blue-50 text-xs font-semibold transition">
+                        Jadwal Praktik
+                    </a>
+                </div>
+            </section>
 
             @if (session('success'))
                 <div class="p-3.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm flex items-center gap-2.5">
@@ -52,15 +63,15 @@
                     </div>
                 </div>
 
-                <div class="bg-white border border-green-200 rounded-xl p-5 flex items-center justify-between">
+                <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
                     <div>
                         <div class="text-xs font-medium text-slate-500">Rekap Sudah Dicek Hari Ini</div>
                         <div class="flex items-baseline gap-2 mt-1">
-                            <span id="stat-selesai" class="font-display text-3xl font-bold text-green-700 tabular-nums">{{ $summary['sudah_dicek'] }}</span>
+                            <span id="stat-selesai" class="font-display text-3xl font-bold text-emerald-700 tabular-nums">{{ $summary['sudah_dicek'] }}</span>
                             <span class="text-xs font-medium text-slate-500">pasien</span>
                         </div>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                         </svg>
@@ -74,7 +85,7 @@
                         <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
                             <div class="flex flex-wrap gap-1.5" id="status-tabs">
                                 <button type="button" data-status="" onclick="setStatusFilter('')"
-                                    class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ !$statusFilter ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                                    class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ !$statusFilter ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                                     Semua Aktif
                                 </button>
                                 <button type="button" data-status="menunggu" onclick="setStatusFilter('menunggu')"
@@ -90,7 +101,7 @@
                             <div class="relative flex-1 sm:flex-initial min-w-[220px]">
                                 <input id="search-antrean" type="text" value="{{ $search }}"
                                     placeholder="Cari hewan atau pemilik..."
-                                    class="w-full rounded-lg border border-slate-300 pl-3 pr-8 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
+                                    class="w-full rounded-lg border border-slate-300 pl-3 pr-8 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
                                 <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                                 </svg>
@@ -114,8 +125,8 @@
                                 </thead>
                                 <tbody id="antrean-aktif-tbody" class="divide-y divide-slate-200">
                                     @forelse ($antreanAktif as $item)
-                                        <tr class="hover:bg-slate-50 transition duration-100">
-                                            <td class="px-4 py-3.5 font-display font-bold text-teal-700 tabular-nums">#{{ $item->nomor_antrean }}</td>
+                                        <tr class="hover:bg-blue-50/40 transition duration-100">
+                                            <td class="px-4 py-3.5 font-display font-bold text-blue-700 tabular-nums">#{{ $item->nomor_antrean }}</td>
                                             <td class="px-4 py-3.5">
                                                 <div class="font-semibold text-slate-900">{{ $item->nama_hewan }}</div>
                                                 <div class="text-xs text-slate-500">{{ $item->jenis_hewan }} · {{ $item->ras }} · {{ $item->umur }} thn ({{ $item->berat_badan }} kg)</div>
@@ -137,7 +148,7 @@
                                                     Riwayat
                                                 </a>
                                                 <a href="{{ route('dokter.pemeriksaan.create', $item->id_antrean) }}"
-                                                   class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+                                                   class="inline-block px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">
                                                     {{ $item->status === 'diperiksa' ? 'Lanjutkan' : 'Periksa' }}
                                                 </a>
                                             </td>
@@ -153,9 +164,9 @@
                     </div>
 
                     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-green-50/50">
+                        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-emerald-50/50">
                             <h3 class="font-display font-bold text-sm text-slate-900">Pasien Selesai Diperiksa Hari Ini</h3>
-                            <span id="selesai-count-label" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 tabular-nums">
+                            <span id="selesai-count-label" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 tabular-nums">
                                 {{ $antreanSelesai->count() }} sudah dicek
                             </span>
                         </div>
@@ -171,7 +182,7 @@
                             <tbody id="antrean-selesai-tbody" class="divide-y divide-slate-200">
                                 @forelse ($antreanSelesai as $done)
                                     <tr class="hover:bg-slate-50">
-                                        <td class="px-4 py-3.5 font-display font-bold text-green-700 tabular-nums">#{{ $done->nomor_antrean }}</td>
+                                        <td class="px-4 py-3.5 font-display font-bold text-emerald-700 tabular-nums">#{{ $done->nomor_antrean }}</td>
                                         <td class="px-4 py-3.5">
                                             <div class="font-semibold text-slate-900">{{ $done->nama_hewan }} ({{ $done->jenis_hewan }})</div>
                                             <div class="text-xs text-slate-500">Pemilik: {{ $done->nama_pemilik }}</div>
@@ -201,11 +212,11 @@
                     <div class="bg-white border border-slate-200 rounded-xl p-5">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-display font-bold text-base text-slate-900">Dokter Bertugas Hari Ini</h3>
-                            <a href="{{ route('dokter.jadwal.index') }}" class="text-xs font-semibold text-teal-700 hover:underline">Lihat Jadwal</a>
+                            <a href="{{ route('dokter.jadwal.index') }}" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Jadwal</a>
                         </div>
                         <div class="space-y-3">
                             @foreach ($rekanDokter as $rekan)
-                                <div class="p-3 rounded-xl border {{ $rekan->id_dokter === $dokter->getId() ? 'border-teal-200 bg-teal-50/50' : 'border-slate-200 bg-slate-50' }}">
+                                <div class="p-3 rounded-xl border {{ $rekan->id_dokter === $dokter->getId() ? 'border-blue-200 bg-blue-50/50' : 'border-slate-200 bg-slate-50' }}">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="font-semibold text-sm text-slate-900 truncate">{{ $rekan->nama_dokter }}</div>
                                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 tabular-nums shrink-0">
@@ -233,7 +244,7 @@
                 const active = btn.dataset.status === status;
                 btn.className = 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (
                     active
-                        ? (status === 'menunggu' ? 'bg-amber-600 text-white' : status === 'diperiksa' ? 'bg-blue-700 text-white' : 'bg-teal-700 text-white')
+                        ? (status === 'menunggu' ? 'bg-amber-600 text-white' : 'bg-blue-700 text-white')
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 );
             });
@@ -276,8 +287,8 @@
                     const label = item.status === 'menunggu' ? 'Menunggu' : 'Diperiksa';
                     const btnLabel = item.status === 'diperiksa' ? 'Lanjutkan' : 'Periksa';
                     return `
-                        <tr class="hover:bg-slate-50 transition duration-100">
-                            <td class="px-4 py-3.5 font-display font-bold text-teal-700 tabular-nums">#${item.nomor_antrean}</td>
+                        <tr class="hover:bg-blue-50/40 transition duration-100">
+                            <td class="px-4 py-3.5 font-display font-bold text-blue-700 tabular-nums">#${item.nomor_antrean}</td>
                             <td class="px-4 py-3.5">
                                 <div class="font-semibold text-slate-900">${esc(item.nama_hewan)}</div>
                                 <div class="text-xs text-slate-500">${esc(item.jenis_hewan)} · ${esc(item.ras)} · ${item.umur} thn (${item.berat_badan} kg)</div>
@@ -289,7 +300,7 @@
                             <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${label}</span></td>
                             <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                                 <a href="/dokter/hewan/${item.id_hewan}/riwayat" class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">Riwayat</a>
-                                <a href="/dokter/pemeriksaan/${item.id_antrean}/create" class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">${btnLabel}</a>
+                                <a href="/dokter/pemeriksaan/${item.id_antrean}/create" class="inline-block px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">${btnLabel}</a>
                             </td>
                         </tr>
                     `;
@@ -302,7 +313,7 @@
             } else {
                 selesaiTbody.innerHTML = data.antrean_selesai.map(done => `
                     <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3.5 font-display font-bold text-green-700 tabular-nums">#${done.nomor_antrean}</td>
+                        <td class="px-4 py-3.5 font-display font-bold text-emerald-700 tabular-nums">#${done.nomor_antrean}</td>
                         <td class="px-4 py-3.5">
                             <div class="font-semibold text-slate-900">${esc(done.nama_hewan)} (${esc(done.jenis_hewan)})</div>
                             <div class="text-xs text-slate-500">Pemilik: ${esc(done.nama_pemilik)}</div>

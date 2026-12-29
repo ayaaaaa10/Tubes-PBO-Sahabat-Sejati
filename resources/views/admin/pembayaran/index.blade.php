@@ -6,7 +6,7 @@
     <title>Kelola Pembayaran — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">

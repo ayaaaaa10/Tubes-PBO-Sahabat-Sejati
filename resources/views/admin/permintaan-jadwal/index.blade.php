@@ -6,7 +6,7 @@
     <title>Permintaan Perubahan Jadwal Dokter — Admin</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('admin.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -53,7 +53,7 @@
                             <td class="px-4 py-3.5 text-right space-x-2 req-actions">
                                 @if ($p->status === 'menunggu')
                                     <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.setujui', $p) }}')"
-                                        class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">Setujui</button>
+                                        class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Setujui</button>
                                     <button type="button" onclick="handleDecision({{ $p->id_permintaan }}, '{{ route('admin.permintaan-jadwal.tolak', $p) }}')"
                                         class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
                                 @endif

@@ -53,14 +53,14 @@ Aplikasi **Klinik Hewan Sahabat Sejati** adalah aplikasi web internal klinik hew
 
 | Token | Nama | Hex | Class Tailwind | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRIMARY` | Clinical Teal | `#0F766E` | `bg-teal-700 text-white` | Sidebar, Header, Tombol utama (*Simpan*, *Daftar*, *Proses*) |
-| `PRIMARY_DARK` | Deep Teal | `#115E59` | `hover:bg-teal-800` | Hover tombol utama, menu sidebar aktif |
-| `PRIMARY_LIGHT` | Soft Mint | `#CCFBF1` | `bg-teal-100 text-teal-800` | Highlight baris tabel, aksen kartu |
-| `SECONDARY` | Warm Amber | `#D97706` | `bg-amber-600 hover:bg-amber-700` | Tombol aksi sekunder (*Edit*, *Cetak Nota*) |
-| `BG_APP` | Alabaster White | `#F8FAFC` | `bg-slate-50` | Background utama halaman |
-| `BG_CARD` | Pure White | `#FFFFFF` | `bg-white` | Kartu, form input, container tabel |
-| `BORDER` | Slate Border | `#CBD5E1` | `border-slate-300` | Garis tepi input, tabel, dan kartu |
-| `TEXT_PRIMARY` | Charcoal Slate | `#1E293B` | `text-slate-800` | Judul halaman, isi tabel, teks utama |
+| `PRIMARY` | Clinical Blue | `#1D4ED8` | `bg-blue-700 text-white` | Banner sambutan, menu aktif, tombol utama (*Simpan*, *Periksa*, *Bayar*) |
+| `PRIMARY_DARK` | Deep Cobalt | `#1E40AF` | `hover:bg-blue-800` | Hover tombol utama |
+| `PRIMARY_LIGHT` | Soft Ice Blue | `#EFF6FF` | `bg-blue-50 text-blue-700` | Highlight menu aktif, aksen kartu |
+| `SECONDARY` | Warm Amber | `#D97706` | `bg-amber-600 hover:bg-amber-700` | Tombol aksi sekunder (*Edit*, *Cetak Nota PDF*) |
+| `BG_APP` | Cool Ice Canvas | `#F4F7FB` | `bg-[#F4F7FB]` | Background utama halaman dashboard |
+| `BG_CARD` | Pure White | `#FFFFFF` | `bg-white` | Sidebar, Navbar, kartu, form input, container tabel |
+| `BORDER` | Slate Border | `#E2E8F0` | `border-slate-200` | Garis tepi kartu, navbar, sidebar, dan tabel |
+| `TEXT_PRIMARY` | Deep Navy Slate | `#0F172A` | `text-slate-900` | Judul halaman, isi tabel, teks utama |
 | `TEXT_MUTED` | Cool Gray | `#64748B` | `text-slate-500` | Sub-judul, label sekunder |
 
 ### Warna Badge Status

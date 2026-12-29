@@ -6,7 +6,7 @@
     <title>Riwayat Pemeriksaan — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -21,7 +21,7 @@
 
             <div class="relative min-w-[260px]">
                 <input id="search-riwayat" type="text" value="{{ $search }}" placeholder="Cari hewan, diagnosa, pemilik..."
-                       class="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
+                       class="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
                 <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                 </svg>

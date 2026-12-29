@@ -6,7 +6,7 @@
     <title>Riwayat Rekam Medis — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -35,8 +35,8 @@
             @forelse ($riwayat as $r)
                 <div class="bg-white border border-slate-200 rounded-xl p-5 text-sm space-y-2">
                     <div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-2.5">
-                        <span class="font-display font-bold text-teal-700">{{ $r->tanggal_periksa }}</span>
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-medium">
+                        <span class="font-display font-bold text-blue-700">{{ $r->tanggal_periksa }}</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
                             {{ $r->nama_dokter }} ({{ $r->spesialisasi }})
                         </span>
                     </div>

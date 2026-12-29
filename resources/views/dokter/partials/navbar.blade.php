@@ -1,14 +1,14 @@
 <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-    <div class="flex items-center gap-3 min-w-0">
-        <h2 class="font-display text-lg font-bold text-slate-900 truncate">{{ $pageTitle ?? 'Portal Dokter' }}</h2>
-        <span class="hidden sm:inline-block text-xs text-slate-400">|</span>
-        <span class="hidden sm:inline-block text-xs font-medium text-slate-500">{{ today()->translatedFormat('d F Y') }}</span>
+    <div class="flex items-center gap-2 text-sm min-w-0">
+        <span class="text-slate-400 font-medium hidden sm:inline">Portal Dokter</span>
+        <span class="text-slate-300 hidden sm:inline">/</span>
+        <h2 class="font-display text-base font-bold text-slate-900 truncate">{{ $pageTitle ?? 'Dashboard' }}</h2>
     </div>
 
     <div class="flex items-center gap-2.5">
         @if ($showRefresh ?? false)
-            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
-                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-blue-700">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                 Live AJAX
             </span>
             <button type="button" onclick="fetchAntrean()"
@@ -21,8 +21,8 @@
         @endif
 
         <a href="{{ route('dokter.jadwal.index') }}"
-           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition duration-150">
-            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 hover:bg-blue-50 text-xs font-medium text-slate-700 transition duration-150">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
             <span class="max-w-[160px] truncate">{{ $dokter->getNama() }}</span>
         </a>
 

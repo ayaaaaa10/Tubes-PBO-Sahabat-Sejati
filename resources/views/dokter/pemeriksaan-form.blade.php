@@ -6,7 +6,7 @@
     <title>Form Pemeriksaan — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -31,27 +31,27 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">
-                <h3 class="font-display font-bold text-lg text-teal-700 mb-4">Form Hasil Pemeriksaan</h3>
+                <h3 class="font-display font-bold text-lg text-blue-700 mb-4">Form Hasil Pemeriksaan</h3>
                 <form method="POST" action="{{ route('dokter.pemeriksaan.store', $antrean->id_antrean) }}" class="space-y-4">
                     @csrf
                     <div>
                         <label for="keluhan" class="block text-sm font-medium text-slate-700 mb-1">Keluhan Utama</label>
-                        <textarea id="keluhan" name="keluhan" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700" placeholder="Jelaskan keluhan hewan...">{{ old('keluhan') }}</textarea>
+                        <textarea id="keluhan" name="keluhan" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" placeholder="Jelaskan keluhan hewan...">{{ old('keluhan') }}</textarea>
                     </div>
                     <div>
                         <label for="diagnosa" class="block text-sm font-medium text-slate-700 mb-1">Diagnosa Dokter</label>
-                        <textarea id="diagnosa" name="diagnosa" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700" placeholder="Hasil diagnosa klinis...">{{ old('diagnosa') }}</textarea>
+                        <textarea id="diagnosa" name="diagnosa" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" placeholder="Hasil diagnosa klinis...">{{ old('diagnosa') }}</textarea>
                     </div>
                     <div>
                         <label for="tindakan_medis" class="block text-sm font-medium text-slate-700 mb-1">Tindakan Medis</label>
-                        <textarea id="tindakan_medis" name="tindakan_medis" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700" placeholder="Tindakan/terapi yang diberikan...">{{ old('tindakan_medis') }}</textarea>
+                        <textarea id="tindakan_medis" name="tindakan_medis" rows="3" required class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" placeholder="Tindakan/terapi yang diberikan...">{{ old('tindakan_medis') }}</textarea>
                     </div>
                     <div>
                         <label for="catatan_obat" class="block text-sm font-medium text-slate-700 mb-1">Catatan Obat / Resep (Opsional)</label>
-                        <textarea id="catatan_obat" name="catatan_obat" rows="2" class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700" placeholder="Nama obat dan dosis...">{{ old('catatan_obat') }}</textarea>
+                        <textarea id="catatan_obat" name="catatan_obat" rows="2" class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" placeholder="Nama obat dan dosis...">{{ old('catatan_obat') }}</textarea>
                     </div>
                     <div class="pt-2 flex gap-3">
-                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition duration-150">
+                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition duration-150">
                             Simpan Pemeriksaan & Selesaikan
                         </button>
                         <a href="{{ route('dokter.antrean.index') }}" class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-sm font-medium">
@@ -78,7 +78,7 @@
                     <div class="space-y-3 max-h-80 overflow-y-auto">
                         @forelse ($riwayat as $r)
                             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
-                                <div class="font-semibold text-teal-700">{{ $r->tanggal_periksa }} · {{ $r->nama_dokter }}</div>
+                                <div class="font-semibold text-blue-700">{{ $r->tanggal_periksa }} · {{ $r->nama_dokter }}</div>
                                 <div><strong>Diagnosa:</strong> {{ $r->diagnosa }}</div>
                                 <div><strong>Tindakan:</strong> {{ $r->tindakan_medis }}</div>
                             </div>

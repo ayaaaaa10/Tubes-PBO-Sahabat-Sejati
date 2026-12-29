@@ -2,7 +2,7 @@
     <div>
         <div class="p-5 border-b border-slate-200">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                     </svg>
@@ -16,19 +16,19 @@
 
         <nav class="p-4 space-y-1 text-sm">
             <a href="{{ route('admin.laporan.index') }}"
-               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.laporan.*') ? 'bg-teal-700 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.laporan.*') ? 'bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">
                 Laporan Kunjungan & Pendapatan
             </a>
             <a href="{{ route('admin.permintaan-jadwal.index') }}"
-               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.permintaan-jadwal.*') ? 'bg-teal-700 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.permintaan-jadwal.*') ? 'bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">
                 Permintaan Jadwal Dokter
             </a>
             <a href="{{ route('admin.pemeriksaan.index') }}"
-               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.pemeriksaan.*') ? 'bg-teal-700 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.pemeriksaan.*') ? 'bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">
                 Kelola Pemeriksaan
             </a>
             <a href="{{ route('admin.pembayaran.index') }}"
-               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.pembayaran.*') ? 'bg-teal-700 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="block px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.pembayaran.*') ? 'bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">
                 Kelola Pembayaran
             </a>
         </nav>

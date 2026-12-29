@@ -6,7 +6,7 @@
     <title>Jadwal Praktik Dokter — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -24,7 +24,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                <h3 class="font-display text-lg font-bold text-teal-700">Ajukan Perubahan Jadwal ke Admin</h3>
+                <h3 class="font-display text-lg font-bold text-blue-700">Ajukan Perubahan Jadwal ke Admin</h3>
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
                     <div class="text-xs text-slate-500">Jadwal Anda Saat Ini</div>
                     <div class="font-semibold mt-0.5 text-slate-900">{{ $dokter->jadwal_praktik }}</div>
@@ -36,19 +36,19 @@
                     <div>
                         <label for="jadwal_baru" class="block text-sm font-medium text-slate-700 mb-1">Usulan Jadwal Baru</label>
                         <input id="jadwal_baru" type="text" name="jadwal_baru" value="{{ old('jadwal_baru') }}" required
-                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
                                placeholder="Contoh: Senin - Sabtu, 09:00 - 17:00">
                     </div>
 
                     <div>
                         <label for="alasan" class="block text-sm font-medium text-slate-700 mb-1">Alasan Perubahan (Opsional)</label>
                         <textarea id="alasan" name="alasan" rows="2"
-                                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+                                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
                                   placeholder="Jelaskan alasan pengajuan jadwal...">{{ old('alasan') }}</textarea>
                     </div>
 
                     <button type="submit" id="btn-jadwal-submit"
-                        class="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition duration-150">
+                        class="px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition duration-150">
                         Kirim Permintaan ke Admin
                     </button>
                 </form>
@@ -58,12 +58,12 @@
                 <h3 class="font-display text-lg font-bold text-slate-900 mb-4">Daftar Jadwal Praktik Semua Dokter</h3>
                 <div class="space-y-3">
                     @foreach ($semuaDokter as $d)
-                        <div class="p-3.5 rounded-xl border {{ $d->id_dokter === $dokter->getId() ? 'border-teal-300 bg-teal-50/50' : 'border-slate-200 bg-slate-50' }}">
+                        <div class="p-3.5 rounded-xl border {{ $d->id_dokter === $dokter->getId() ? 'border-blue-300 bg-blue-50/50' : 'border-slate-200 bg-slate-50' }}">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="font-semibold text-sm text-slate-900">
                                     {{ $d->nama_dokter }}
                                     @if ($d->id_dokter === $dokter->getId())
-                                        <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Anda</span>
+                                        <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Anda</span>
                                     @endif
                                 </div>
                                 <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium tabular-nums">

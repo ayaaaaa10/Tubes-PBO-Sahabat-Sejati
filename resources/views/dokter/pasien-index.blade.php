@@ -6,7 +6,7 @@
     <title>Pasien & Rekam Medis — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     @include('dokter.partials.sidebar')
 
     <div class="flex-1 flex flex-col min-w-0">
@@ -21,7 +21,7 @@
 
             <div class="relative min-w-[260px]">
                 <input id="search-pasien" type="text" value="{{ $search }}" placeholder="Cari nama hewan, jenis, pemilik..."
-                       class="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
+                       class="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
                 <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                 </svg>
@@ -51,13 +51,13 @@
                                 <div class="text-xs text-slate-500 tabular-nums">{{ $h->no_hp_pemilik }}</div>
                             </td>
                             <td class="px-4 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 tabular-nums">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 tabular-nums">
                                     {{ $h->total_periksa }}x periksa
                                 </span>
                             </td>
                             <td class="px-4 py-3.5 text-right">
                                 <a href="{{ route('dokter.riwayat.hewan', $h->id_hewan) }}"
-                                   class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+                                   class="inline-block px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">
                                     Rekam Medis
                                 </a>
                             </td>
@@ -98,8 +98,8 @@
                             <div>${esc(h.nama_pemilik)}</div>
                             <div class="text-xs text-slate-500 tabular-nums">${esc(h.no_hp_pemilik)}</div>
                         </td>
-                        <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 tabular-nums">${h.total_periksa}x periksa</span></td>
-                        <td class="px-4 py-3.5 text-right"><a href="/dokter/hewan/${h.id_hewan}/riwayat" class="inline-block px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">Rekam Medis</a></td>
+                        <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 tabular-nums">${h.total_periksa}x periksa</span></td>
+                        <td class="px-4 py-3.5 text-right"><a href="/dokter/hewan/${h.id_hewan}/riwayat" class="inline-block px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Rekam Medis</a></td>
                     </tr>
                 `).join('');
             }, 250);

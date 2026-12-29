@@ -6,12 +6,12 @@
     <title>Portal Kasir — Sahabat Sejati</title>
     @include('partials.head-assets')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex">
+<body class="min-h-screen bg-[#F4F7FB] text-slate-900 flex">
     <aside class="w-72 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between min-h-screen">
         <div>
             <div class="p-5 border-b border-slate-200">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"/>
                         </svg>
@@ -29,7 +29,7 @@
 
             <nav class="p-4 space-y-1 text-sm">
                 <a href="{{ route('kasir.pembayaran.index') }}"
-                   class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-teal-700 text-white font-semibold">
+                   class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185Z"/>
                     </svg>
@@ -52,8 +52,8 @@
                 <span class="hidden sm:inline-block text-xs font-medium text-slate-500">{{ today()->translatedFormat('d F Y') }}</span>
             </div>
             <div class="flex items-center gap-2.5">
-                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
-                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 text-xs font-medium text-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                     {{ $kasir->getNama() }} ({{ $kasir->loket }})
                 </span>
                 <form method="POST" action="{{ route('logout') }}">
@@ -68,11 +68,14 @@
             </div>
         </header>
 
-        <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full">
-        <header class="mb-6">
-            <h2 class="font-display text-2xl font-bold text-slate-900">Tagihan & Pembayaran Klinik</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Hitung biaya jasa & obat secara langsung dan cetak nota resmi PDF.</p>
-        </header>
+        <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full space-y-6">
+        <section class="bg-blue-700 text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">{{ today()->translatedFormat('l, d F Y') }} · {{ $kasir->loket }}</p>
+                <h2 class="font-display text-2xl font-bold mt-1">Selamat Bertugas, {{ $kasir->getNama() }}</h2>
+                <p class="text-sm text-blue-100 mt-1">Hitung biaya jasa & obat secara langsung, proses pelunasan, dan cetak nota resmi PDF.</p>
+            </div>
+        </section>
 
         <div id="kasir-alert" class="{{ session('success') ? '' : 'hidden' }} mb-5 p-3.5 rounded-xl bg-green-50 text-green-800 text-sm border border-green-200">
             {{ session('success') }}
@@ -95,7 +98,7 @@
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-5">
                 <div class="text-xs font-medium text-slate-500">Total Pemasukan Tercatat</div>
-                <div class="font-display text-2xl font-bold text-teal-700 mt-1 tabular-nums">Rp {{ number_format((float) $totalPemasukan, 0, ',', '.') }}</div>
+                <div class="font-display text-2xl font-bold text-blue-700 mt-1 tabular-nums">Rp {{ number_format((float) $totalPemasukan, 0, ',', '.') }}</div>
             </div>
         </div>
 
@@ -155,8 +158,8 @@
                                             <option value="Transfer">Transfer</option>
                                             <option value="Debit">Debit</option>
                                         </select>
-                                        <span class="preview-total text-xs font-semibold text-teal-700 tabular-nums">Rp 0</span>
-                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+                                        <span class="preview-total text-xs font-semibold text-blue-700 tabular-nums">Rp 0</span>
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">
                                             Bayar
                                         </button>
                                     </form>
