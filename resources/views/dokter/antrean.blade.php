@@ -87,11 +87,6 @@
                                         <td class="px-4 py-3.5">
                                             <div class="font-medium text-[#0F172A]">{{ $item->nama_hewan }}</div>
                                             <div class="text-xs text-[#64748B]">{{ $item->jenis_hewan }} · {{ $item->ras }} · {{ $item->umur }} thn ({{ $item->berat_badan }} kg)</div>
-                                            @if (! empty($item->keluhan_awal))
-                                                <div class="mt-1 inline-block px-2 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[11px] text-[#1E40AF]">
-                                                    Keluhan: {{ $item->keluhan_awal }}
-                                                </div>
-                                            @endif
                                         </td>
                                         <td class="px-4 py-3.5">
                                             <div class="text-[#0F172A]">{{ $item->nama_pemilik }}</div>
@@ -300,7 +295,6 @@
                             <td class="px-4 py-3.5">
                                 <div class="font-medium text-[#0F172A]">${esc(item.nama_hewan)}</div>
                                 <div class="text-xs text-[#64748B]">${esc(item.jenis_hewan)} · ${esc(item.ras)} · ${item.umur} thn (${item.berat_badan} kg)</div>
-                                ${item.keluhan_awal ? `<div class="mt-1 inline-block px-2 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[11px] text-[#1E40AF]">Keluhan: ${esc(item.keluhan_awal)}</div>` : ''}
                             </td>
                             <td class="px-4 py-3.5">
                                 <div class="text-[#0F172A]">${esc(item.nama_pemilik)}</div>
