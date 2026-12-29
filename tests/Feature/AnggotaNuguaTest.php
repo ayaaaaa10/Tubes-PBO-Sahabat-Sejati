@@ -152,7 +152,7 @@ class AnggotaNuguaTest extends TestCase
         // Jadwal dokter belum berubah sebelum Admin menyetujui
         $this->assertDatabaseHas('dokters', [
             'id_dokter' => $dokter->id_dokter,
-            'jadwal_praktik' => 'Senin - Jumat, 08:00 - 15:00',
+            'jadwal_praktik' => 'Senin - Rabu, 08:00 - 16:00',
         ]);
 
         // Antrean #2 milik dokter1 (status awal: menunggu)
@@ -428,9 +428,9 @@ class AnggotaNuguaTest extends TestCase
 
         $resepsionis = \App\Models\Resepsionis::where('username', 'resepsionis1')->firstOrFail();
 
-        // Selasa pukul 22:15 WIB -> dokter9 (08-15), dokter10 (12-20), dokter11 (09-17) di luar jam,
-        // hanya dokter12 (08:00 - 23:00) yang sedang praktik pada kategori Kesehatan Kulit, Gigi & Eksotik
-        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 22:15:00'));
+        // Selasa pukul 20:00 WIB -> dokter9 (Senin-Rabu 08-16), dokter11 & dokter12 (Kamis-Sabtu) di luar jadwal,
+        // hanya dokter10 (Senin - Rabu, 13:00 - 23:00) yang sedang praktik pada kategori Kesehatan Kulit, Gigi & Eksotik
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-29 20:00:00'));
 
         $this->actingAs($resepsionis, 'resepsionis')
             ->post(route('resepsionis.antreans.store'), [
@@ -448,12 +448,12 @@ class AnggotaNuguaTest extends TestCase
             ])
             ->assertRedirect(route('resepsionis.antreans.index'));
 
-        $dokter12 = \App\Models\Dokter::where('username', 'dokter12')->firstOrFail();
+        $dokter10 = \App\Models\Dokter::where('username', 'dokter10')->firstOrFail();
         $hewan = \App\Models\Hewan::where('nama_hewan', 'Kiki')->firstOrFail();
 
         $this->assertDatabaseHas('antreans', [
             'id_hewan' => $hewan->id_hewan,
-            'id_dokter' => $dokter12->getId(),
+            'id_dokter' => $dokter10->getId(),
         ]);
 
         $this->travelBack();
