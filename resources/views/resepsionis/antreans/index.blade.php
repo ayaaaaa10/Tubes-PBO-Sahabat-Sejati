@@ -9,10 +9,6 @@
             <h3 class="font-display text-lg font-bold text-[#0F172A]">Antrean Kunjungan Hari Ini</h3>
             <p class="text-sm text-[#64748B]">Tanggal: {{ today()->translatedFormat('d F Y') }}</p>
         </div>
-        <a href="{{ route('resepsionis.antreans.create') }}"
-           class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition">
-            + Pendaftaran Baru &amp; Masuk Antrean
-        </a>
     </div>
 
     {{-- Alert Status Kepadatan Antrean (<10 sedikit, 10-19 sedang, >=20 penuh) --}}

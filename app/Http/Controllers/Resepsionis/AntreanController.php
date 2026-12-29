@@ -120,7 +120,39 @@ class AntreanController extends Controller
         $dokters = Dokter::orderBy('nama_dokter')->get();
         $resepsionisList = Resepsionis::orderBy('nama_resepsionis')->get();
 
-        return view('resepsionis.antreans.create', compact('pemiliks', 'hewans', 'dokters', 'resepsionisList'));
+        $totalAntreanHariIni = Antrean::whereDate('tanggal_kunjungan', today()->toDateString())->count();
+        $batasPenuh = 20;
+        $sisaSlot = max(0, $batasPenuh - $totalAntreanHariIni);
+        $kepadatan = match (true) {
+            $totalAntreanHariIni < 10 => [
+                'label' => 'Antrean Sedikit (Tersedia)',
+                'desc' => "Saat ini baru {$totalAntreanHariIni} antrean hari ini. Tersedia {$sisaSlot} slot sebelum penuh.",
+                'classes' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                'badge' => 'bg-emerald-100 text-emerald-800',
+            ],
+            $totalAntreanHariIni < 20 => [
+                'label' => 'Antrean Sedang (Tersedia)',
+                'desc' => "Saat ini ada {$totalAntreanHariIni} antrean hari ini. Tersedia {$sisaSlot} slot lagi sebelum penuh.",
+                'classes' => 'bg-amber-50 border-amber-200 text-amber-800',
+                'badge' => 'bg-amber-100 text-amber-800',
+            ],
+            default => [
+                'label' => 'Antrean Penuh',
+                'desc' => "Saat ini sudah {$totalAntreanHariIni} antrean hari ini (≥ 20). Antrean hari ini sudah penuh.",
+                'classes' => 'bg-red-50 border-red-200 text-red-800',
+                'badge' => 'bg-red-100 text-red-800',
+            ],
+        };
+
+        return view('resepsionis.antreans.create', compact(
+            'pemiliks',
+            'hewans',
+            'dokters',
+            'resepsionisList',
+            'totalAntreanHariIni',
+            'sisaSlot',
+            'kepadatan'
+        ));
     }
 
     public function store(Request $request): RedirectResponse

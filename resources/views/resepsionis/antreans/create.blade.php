@@ -172,6 +172,19 @@
                 </a>
             </div>
         </form>
+
+        {{-- Alert Ketersediaan Antrean di Bawah Form --}}
+        <div role="status" class="rounded-xl border px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 {{ $kepadatan['classes'] }}">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wide {{ $kepadatan['badge'] }}">
+                    {{ $kepadatan['label'] }}
+                </span>
+                <span class="text-sm font-medium">{{ $kepadatan['desc'] }}</span>
+            </div>
+            <span class="text-xs font-semibold tabular-nums">
+                {{ $totalAntreanHariIni }} / 20 pasien
+            </span>
+        </div>
     </div>
 
     <script>
